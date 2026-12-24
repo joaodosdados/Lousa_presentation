@@ -27,5 +27,7 @@ widgets:
     descricao: Frase de impacto em tela cheia (blockquote; última linha = autoria)
   agenda:
     descricao: Linhas largas com horário (ol, "**19:15** título")
+  ficha:
+    descricao: 'Ficha (receita, exercício, procedimento) — kicker="RECEITA 023"; título h2; 1º ul = faixa de 3 números ("**180 °C** temperatura"); "### Materiais" + ul; "### Passo a passo" + ol; blockquote opcional = aviso'
   code:
     descricao: Bloco de código escuro que preenche a área

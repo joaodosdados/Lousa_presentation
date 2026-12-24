@@ -78,6 +78,22 @@ class TemaTests(unittest.TestCase):
             with self.assertRaises(tema.TemaError):
                 tema.extrair_pptx(arquivo)
 
+    def test_widget_ficha_existe_e_gera_a_estrutura(self):
+        with tempfile.TemporaryDirectory() as temp:
+            deck = Path(temp) / "d"
+            deck.mkdir()
+            (deck / "slides.md").write_text(
+                "---\nstyle: aula\n---\n\n<!-- widget: ficha kicker=\"RECEITA 1\" -->\n\n## Bolo\n\n"
+                "- **180 °C** forno\n- **40 min** tempo\n\n### Ingredientes\n\n- ovos\n\n"
+                "### Modo de preparo\n\n1. Misture\n\n> **Atenção:** quente\n", encoding="utf-8")
+            saida = Path(temp) / "o.html"
+            build(str(deck), output=str(saida))
+            html = saida.read_text(encoding="utf-8")
+        self.assertIn('data-widget="ficha"', html)
+        self.assertIn('data-kicker="RECEITA 1"', html)
+        for tag in ("<h3>Ingredientes</h3>", "<ol>", "<blockquote>"):
+            self.assertIn(tag, html)
+
     def test_build_aplica_tema_do_frontmatter(self):
         with tempfile.TemporaryDirectory() as temp:
             deck = Path(temp) / "d"

@@ -5,10 +5,10 @@ Motor de slides para aulas. Você escreve (ou pede para uma IA escrever) um
 funciona offline e traz notas do professor.
 
 - **Markdown** guarda o conteúdo, sem conhecer a marca.
-- **Style packs** definem os layouts (`estilos/`): `aula` (15 widgets, sem marca) e `minimal`.
+- **Style packs** definem os layouts (`estilos/`): `aula` (16 widgets, sem marca) e `minimal`.
 - **Tema por deck** define cores, fonte e rodapé, e a IA o infere do seu pedido
   ("aula para a IBM") ou de um modelo que você envie.
-- **Widgets** são layouts com nome (`cover`, `cards`, `stats`, `timeline`…), escolhidos
+- **Widgets** são layouts com nome (`cover`, `cards`, `stats`, `timeline`, `ficha`…), escolhidos
   em cada slide com `<!-- widget: nome -->`.
 - **IA opcional**: Anthropic, OpenAI, Google Gemini ou Ollama (local, sem chave).
 
