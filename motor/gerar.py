@@ -19,6 +19,7 @@ import yaml
 from .build import BuildError, build
 from .comum import AULAS, RAIZ
 from .estilos import load_style, resolve_style
+from .fontes import CATALOGO
 from .imagens import resolver as resolver_imagens
 from .llm import LLMError, carregar_config, carregar_env, completar
 from .tema import TemaError, extrair_pptx, validar
@@ -36,6 +37,7 @@ tema:
   brand: "#rrggbb"          # cor principal
   highlight: "#rrggbb"      # cor de destaque
   fonte: "Nome da família"  # opcional
+  fonte_titulo: "Nome"      # opcional, só para títulos
   fonte_mono: "Nome"        # opcional
   rodape: "texto curto"     # opcional, até 60 caracteres
 observacao: "uma frase dizendo em que você se baseou"
@@ -48,7 +50,9 @@ Regras:
   dele), ela vence o seu conhecimento.
 - `brand` precisa ser escura o bastante para texto branco por cima.
 - `highlight` precisa se distinguir de `brand`.
-- Fonte: só o nome da família. Ela só aparece se estiver instalada em quem abrir o HTML.
+- Fonte: só o nome da família. Prefira UMA destas, que vão embutidas no HTML e aparecem
+  em qualquer máquina: {fontes}. Outro nome só aparece se estiver instalada em quem abrir.
+  Combine, quando fizer sentido ao tom, uma serifa em `fonte_titulo` com uma sans em `fonte`.
 """
 
 SYSTEM_SLIDES = """Você é um designer instrucional que escreve slides de aula em Markdown.
@@ -140,7 +144,8 @@ def _definir_tema(pedido: str, referencia: str, config: dict, provedor: str | No
     entrada = f"Pedido do professor:\n{pedido}\n"
     if referencia:
         entrada += f"\nREFERÊNCIA:\n{referencia}\n"
-    bruto = _limpar_resposta(completar(entrada, SYSTEM_TEMA, config, provedor=provedor))
+    system_tema = SYSTEM_TEMA.replace("{fontes}", ", ".join(CATALOGO))
+    bruto = _limpar_resposta(completar(entrada, system_tema, config, provedor=provedor))
     try:
         dados = yaml.safe_load(bruto) or {}
         tema = validar(dados.get("tema") or {})

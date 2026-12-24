@@ -32,6 +32,26 @@ class TemaTests(unittest.TestCase):
         self.assertIn('--footer: "IBM · Aula 1";', css)
         self.assertIn("--on-highlight: #1b1b1b;", css)  # laranja claro -> texto escuro
 
+    def test_fonte_do_catalogo_vai_embutida(self):
+        css = tema.tema_css({"fonte": "ibm plex sans", "fonte_titulo": "Fraunces",
+                             "fonte_mono": "JetBrains Mono"})
+        for nome in ("IBM Plex Sans", "Fraunces", "JetBrains Mono"):
+            self.assertIn(f'font-family: "{nome}"; font-style: normal', css)
+        self.assertEqual(css.count("data:font/woff2;base64,"), 3)
+        self.assertIn('--font-title: "Fraunces", Georgia, serif;', css)
+        self.assertIn('--mono: "JetBrains Mono", ui-monospace', css)
+
+    def test_fonte_fora_do_catalogo_nao_embute(self):
+        css = tema.tema_css({"fonte": "Comic Neue", "fonte_titulo": "Comic Neue"})
+        self.assertNotIn("@font-face", css)
+        self.assertIn('--font-title: "Comic Neue", var(--font);', css)
+
+    def test_catalogo_tem_arquivo_e_licenca(self):
+        from motor import fontes
+        for nome, (arquivo, _) in fontes.CATALOGO.items():
+            self.assertTrue((fontes.PASTA / f"{arquivo}.woff2").is_file(), nome)
+            self.assertTrue((fontes.PASTA / f"{arquivo}.LICENSE").is_file(), nome)
+
     def test_injecao_de_css_e_rejeitada(self):
         for ruim in ({"brand": "red;} body{display:none"}, {"fonte": 'x"; } *{'},
                      {"cor_inventada": "#000000"}):

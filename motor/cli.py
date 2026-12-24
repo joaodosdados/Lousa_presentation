@@ -13,6 +13,7 @@ from .check import find_chrome, verificar
 from .comum import RAIZ
 from .estilos import ESTILOS_INSTALADOS, import_mcp, install, listar
 from .gerar import gerar_deck
+from .pdf import exportar
 
 DESCRICAO = """Lousa: gera slides de aula em HTML a partir de Markdown.
 
@@ -21,6 +22,7 @@ Comandos:
   gerar "Pedido da aula"   a IA define o tema, escreve o deck e gera o HTML
   build <deck>             Markdown -> HTML (sem IA)
   check <deck>             build + verificação visual no Chrome
+  pdf <deck>               build + PDF (um slide por página, com bookmarks)
   estilo ...               instala estilos de pasta, Git ou bundle MCP
 """
 
@@ -51,6 +53,10 @@ def cmd_build(args: argparse.Namespace) -> int:
 
 def cmd_check(args: argparse.Namespace) -> int:
     return verificar(args.deck, args.estilo)
+
+
+def cmd_pdf(args: argparse.Namespace) -> int:
+    return exportar(args.deck, args.estilo, args.saida)
 
 
 def cmd_estilo(args: argparse.Namespace) -> int:
@@ -95,12 +101,14 @@ def _parser() -> argparse.ArgumentParser:
     g.set_defaults(func=gerar_deck)
 
     for nome, func, ajuda in (("build", cmd_build, "Markdown -> HTML"),
-                              ("check", cmd_check, "build + verificação visual no Chrome")):
+                              ("check", cmd_check, "build + verificação visual no Chrome"),
+                              ("pdf", cmd_pdf, "build + PDF pelo Chrome (um slide por página)")):
         p = sub.add_parser(nome, help=ajuda)
         p.add_argument("deck", help="pasta do deck (contém slides.md)")
         p.add_argument("--estilo", help="sobrescreve o estilo do deck")
-        if nome == "build":
-            p.add_argument("--saida", help="caminho do HTML (padrão: saida/<deck>.html)")
+        if nome in ("build", "pdf"):
+            p.add_argument("--saida", help=f"caminho do {'HTML' if nome == 'build' else 'PDF'} "
+                                           f"(padrão: saida/<deck>.{'html' if nome == 'build' else 'pdf'})")
         p.set_defaults(func=func)
 
     e = sub.add_parser("estilo", help="gerencia estilos instalados em estilos/_instalados/")

@@ -31,12 +31,12 @@
       cursor: pointer;
     }
     @media print {
-      @page { size: 13.333333in 7.5in; margin: 0; }
+      @page { size: 1600px 900px; margin: 0; }
       html, body { width: auto; height: auto; overflow: visible; background: white; }
       .viewport { position: static; display: block; }
       .stage, .deck { position: static; width: 1600px; height: auto; transform: none !important; }
-      .slide, .slide[hidden] {
-        position: relative; display: block !important; width: 1600px; height: 900px;
+      .slide {
+        position: relative; width: 1600px; height: 900px;
         break-after: page; page-break-after: always;
       }
       .controls { display: none; }
@@ -101,6 +101,11 @@
     }
 
     addEventListener('resize', resize);
+    addEventListener('beforeprint', () => {
+      document.title = `{{TITLE}}`;
+      slides.forEach(slide => { slide.hidden = false; });
+    });
+    addEventListener('afterprint', () => show(current, false));
     addEventListener('hashchange', () => show((parseInt(location.hash.slice(1), 10) || 1) - 1, false));
     addEventListener('keydown', event => {
       if (['ArrowRight', 'PageDown', ' '].includes(event.key)) show(current + 1);

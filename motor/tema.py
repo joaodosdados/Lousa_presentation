@@ -20,6 +20,8 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Optional
 
+from . import fontes
+
 CORES = {
     "brand": "--brand",
     "highlight": "--highlight",
@@ -32,6 +34,9 @@ CORES = {
 COR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 FONTE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 _-]{0,39}$")
 RODAPE_MAX = 80
+FONTES = ("fonte", "fonte_titulo", "fonte_mono")
+RESERVA_SANS = 'Inter, "Helvetica Neue", system-ui, sans-serif'
+RESERVA_MONO = "ui-monospace, Menlo, Consolas, monospace"
 
 
 class TemaError(ValueError):
@@ -54,7 +59,7 @@ def validar(tema: dict) -> dict:
             if not isinstance(valor, str) or not COR_RE.match(valor):
                 raise TemaError(f"tema.{chave}: use cor hexadecimal #rrggbb, recebi {valor!r}")
             limpo[chave] = valor.lower()
-        elif chave in ("fonte", "fonte_mono"):
+        elif chave in FONTES:
             if not isinstance(valor, str) or not FONTE_RE.match(valor):
                 raise TemaError(f"tema.{chave}: nome de fonte inválido: {valor!r}")
             limpo[chave] = valor
@@ -63,26 +68,44 @@ def validar(tema: dict) -> dict:
             limpo[chave] = texto[:RODAPE_MAX]
         else:
             raise TemaError(f"tema.{chave}: chave desconhecida; use "
-                            f"{', '.join([*CORES, 'fonte', 'fonte_mono', 'rodape'])}")
+                            f"{', '.join([*CORES, *FONTES, 'rodape'])}")
     return limpo
 
 
+def _pilha(nome: str, padrao: str) -> str:
+    """Valor de font-family: a fonte pedida e as reservas (genérica do catálogo ou `padrao`)."""
+    generica = fontes.reserva(nome)
+    if generica == "serif":
+        return f'"{nome}", Georgia, serif'
+    if generica == "monospace":
+        return f'"{nome}", ui-monospace, Menlo, Consolas, monospace'
+    return f'"{nome}", {padrao}'
+
+
 def tema_css(tema: Optional[dict]) -> str:
-    """CSS que sobrescreve as variáveis do estilo `aula` (vazio se não há tema)."""
+    """CSS que sobrescreve as variáveis do estilo `aula` (vazio se não há tema).
+
+    Fontes do catálogo (`motor/fontes.py`) vão embutidas em `@font-face`.
+    """
     if not tema:
         return ""
     tema = validar(tema)
+    usadas = dict.fromkeys(fontes.canonico(tema[k]) for k in FONTES if k in tema)
+    faces = "".join(fontes.font_face(nome) for nome in usadas if nome)
     linhas = [f"  {CORES[k]}: {v};" for k, v in tema.items() if k in CORES]
     if "highlight" in tema:
         escuro = _luminancia(tema["highlight"]) < 0.179  # ponto em que preto e branco têm o mesmo contraste
         linhas.append(f"  --on-highlight: {'#ffffff' if escuro else '#1b1b1b'};")
     if "fonte" in tema:
-        linhas.append(f'  --font: "{tema["fonte"]}", Inter, "Helvetica Neue", system-ui, sans-serif;')
+        linhas.append(f'  --font: {_pilha(tema["fonte"], RESERVA_SANS)};')
+    if "fonte_titulo" in tema:
+        linhas.append(f'  --font-title: {_pilha(tema["fonte_titulo"], "var(--font)")};')
     if "fonte_mono" in tema:
-        linhas.append(f'  --mono: "{tema["fonte_mono"]}", ui-monospace, Menlo, Consolas, monospace;')
+        linhas.append(f'  --mono: {_pilha(tema["fonte_mono"], RESERVA_MONO)};')
     if tema.get("rodape"):
         linhas.append(f'  --footer: "{tema["rodape"]}";')
-    return ":root {\n" + "\n".join(linhas) + "\n}\n" if linhas else ""
+    raiz = ":root {\n" + "\n".join(linhas) + "\n}\n" if linhas else ""
+    return faces + raiz
 
 
 def extrair_pptx(caminho: Path) -> dict:

@@ -15,7 +15,7 @@ funciona offline e traz notas do professor.
 ## Requisitos
 
 - Python 3.9 ou mais novo
-- Chrome, Chromium ou Edge, **somente** para o comando `check` (verificação visual)
+- Chrome, Chromium ou Edge, **somente** para os comandos `check` (verificação visual) e `pdf`
 
 ## Começando
 
@@ -71,6 +71,8 @@ O deck fica em `aulas/<nome>/slides.md` e o HTML em `saida/`:
 ```bash
 python3 lousa.py build aulas/<nome>
 python3 lousa.py check aulas/<nome>   # exige Chrome; detecta texto que estoura o slide
+python3 lousa.py pdf aulas/<nome>     # exige Chrome; PDF em saida/<nome>.pdf, 1 slide por página,
+                                      # com bookmarks, idioma e fontes embutidas (use --saida p/ outro caminho)
 ```
 
 Outras opções do `gerar`: `--nome`, `--titulo`, `--slides`, `--estilo`, `--provedor`,
@@ -120,9 +122,16 @@ style: aula
 tema:
   brand: "#0f62fe"          # cor principal (escura o bastante para texto branco)
   highlight: "#ff832b"      # cor de destaque
-  fonte: "IBM Plex Sans"    # opcional; precisa estar instalada em quem abrir o HTML
+  fonte: "IBM Plex Sans"    # opcional; do catálogo, vai embutida no HTML
+  fonte_titulo: "Fraunces"  # opcional; fonte só dos títulos (ex.: serifa)
   rodape: "IBM · Aula 1"    # opcional
 ```
+
+**Fontes embutidas.** Estas fontes livres (SIL OFL) vão dentro do HTML, então aparecem em
+qualquer máquina, offline: Inter, Manrope, Source Sans 3, IBM Plex Sans, DM Sans,
+Fraunces, Playfair Display, Source Serif 4 e JetBrains Mono (`fonte_mono`). Os arquivos e
+as licenças ficam em `motor/dados/fontes/`. Outro nome de fonte ainda funciona, mas só
+aparece se estiver instalada em quem abrir o HTML.
 
 Os valores são validados (cor `#rrggbb`, nome de fonte e rodapé sem caracteres
 especiais), então um tema vindo de uma IA não consegue injetar CSS ou HTML. A logo é
@@ -152,23 +161,25 @@ lousa.py                 ponto de entrada (python3 lousa.py ...)
 lousa.example.yaml       configuração: provedor de IA, modelo, estilo
 .env.example             modelo do .env com as chaves de API
 motor/                   o código
-  cli.py                   comandos: instalar, gerar, build, check, estilo
+  cli.py                   comandos: instalar, gerar, build, check, pdf, estilo
   gerar.py                 pipeline da IA: tema -> slides -> imagens
   build.py                 Markdown + estilo + tema -> HTML
   tema.py                  valida o tema e lê cores/fontes de um .pptx
+  fontes.py                catálogo de fontes OFL embutidas no HTML
+  pdf.py                   exporta o deck para PDF pelo Chrome
   imagens.py               fotos livres do Wikimedia Commons
   icones.py                ícones remotos :tech[...] e :icon[...]
   estilos.py               carrega e instala estilos (pasta, Git, MCP)
   llm.py                   chamada ao provedor de IA
   check.py                 verificação visual no Chrome
   comum.py                 caminhos e erro compartilhados
-  dados/                   template.html e icon-providers.yaml
+  dados/                   template.html, icon-providers.yaml e fontes/ (woff2 + licenças)
 estilos/                 layouts: aula e minimal
 exemplos/                decks de exemplo: demo e exemplo-iot-aula-01
 docs/                    contrato de estilos MCP
 tests/                   testes
 aulas/                   suas aulas (criada pelo `gerar`; não vai para o Git)
-saida/                   HTMLs gerados (não vai para o Git)
+saida/                   HTMLs e PDFs gerados (não vai para o Git)
 ```
 
 
