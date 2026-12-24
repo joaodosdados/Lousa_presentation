@@ -172,6 +172,27 @@ class GerarTests(unittest.TestCase):
             self.assertIn("titulo: Povos indígenas", texto)
             self.assertTrue((Path(temp) / "funai" / "assets" / "logo.svg").is_file())
 
+    def test_numero_de_slides_so_e_enviado_se_pedido_pela_opcao(self):
+        from motor import cli, gerar
+        for extra, esperado in (([], "cerca de 20"), (["--slides", "12"], "Número aproximado de slides: 12")):
+            prompts = []
+
+            def falso(prompt, *a, **k):
+                prompts.append(prompt)
+                return "tema:\n  brand: '#006400'\n" if len(prompts) == 1 else "<!-- widget: cover -->\n\n# Oi"
+
+            with tempfile.TemporaryDirectory() as temp, \
+                    patch.object(gerar, "AULAS", Path(temp)), \
+                    patch.object(gerar, "completar", falso), \
+                    patch.object(gerar, "carregar_env"), \
+                    patch.object(gerar, "carregar_config", lambda: {"estilo": "aula", "imagens_web": False}), \
+                    patch.object(gerar, "build", lambda d: Path(d) / "x.html"), \
+                    patch.object(sys, "argv", ["lousa.py", "gerar", "Aula em 15 slides", "--nome", "x",
+                                               "--sem-revisao", *extra]):
+                self.assertEqual(cli.main(), 0)
+            self.assertIn(esperado, prompts[1])
+            self.assertNotIn("Número aproximado de slides: 20", prompts[1])
+
 
 if __name__ == "__main__":
     unittest.main()

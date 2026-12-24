@@ -98,7 +98,8 @@ def _parser() -> argparse.ArgumentParser:
                    help="gera ilustrações por IA (cobradas pelo provedor; veja imagens_ia em lousa.yaml)")
     g.add_argument("--nome", help="nome da pasta do deck em aulas/ (padrão: derivado do pedido)")
     g.add_argument("--titulo", help="título do deck (padrão: o primeiro título dos slides)")
-    g.add_argument("--slides", type=int, default=20, help="número aproximado de slides (padrão: 20)")
+    g.add_argument("--slides", type=int, help="número aproximado de slides (padrão: o que o pedido "
+                                              "disser; se não disser, cerca de 20)")
     g.add_argument("--estilo", help="estilo em estilos/ (padrão: o de lousa.yaml)")
     g.add_argument("--provedor", help="anthropic | openai | google | ollama (padrão: o de lousa.yaml)")
     g.add_argument("--forcar", action="store_true", help="substitui um deck existente")

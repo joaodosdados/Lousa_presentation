@@ -221,7 +221,8 @@ def gerar_deck(args: argparse.Namespace) -> int:
                                           imagens_ia.instrucao(config) if ia else None))
         print("2/2 Escrevendo os slides… (pode levar alguns minutos)")
         corpo = _sem_frontmatter(_limpar_resposta(completar(
-            f"{args.pedido}\n\nNúmero aproximado de slides: {args.slides}\n",
+            f"{args.pedido}\n\n" + (f"Número aproximado de slides: {args.slides}\n" if args.slides else
+                                    "Se o pedido não disser quantos slides, use cerca de 20.\n"),
             system, config, provedor=args.provedor)))
     except (LLMError, TemaError) as exc:
         print(f"erro: {exc}", file=sys.stderr)

@@ -43,6 +43,7 @@ python3 lousa.py build exemplos/demo
 2. Em `lousa.yaml`, escolha `provedor` e `modelo`.
 3. Descreva a aula em linguagem natural. **O visual vem do pedido**: cite a
    organização, o público e o tom, e a IA define cores, fonte e rodapé.
+   Veja **[como pedir (modelo e exemplos)](docs/como-pedir.md)**.
 
 ```bash
 python3 lousa.py gerar "Aula de introdução a redes para a IBM, 20 slides, tom técnico"
