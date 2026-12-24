@@ -1,0 +1,31 @@
+widgets:
+  default:
+    descricao: Título + lista grande (use só quando nenhum outro widget servir)
+  cover:
+    descricao: Capa — texto à esquerda, foto de página inteira à direita (![](foto.jpg), ![](logo.svg){. .logo})
+  hero:
+    descricao: Foto em tela cheia + afirmação gigante (primeira imagem vira fundo) — gancho, transição, intervalo
+  chapter:
+    descricao: Abertura de ato — número gigante (n=1), kicker em h4, título e foto lateral opcional
+  visual:
+    descricao: Assertion-evidence — título-afirmação + UMA imagem/diagrama que preenche a tela (fit=cover opcional)
+  media:
+    descricao: Foto de meia tela (side=left|right, fit=contain) + texto grande
+  cards:
+    descricao: Grade de cards que preenche a altura (cols=2..6) — li com ícone, foto (lista aberta) ou número (ol); li {. .hot} destaca
+  stats:
+    descricao: Números gigantes em colunas (cols=2..4) — lista de "**600 mil** dispositivos"
+  flow:
+    descricao: Passos encadeados com setas (ol, cols=3..5)
+  timeline:
+    descricao: Marcos datados em linha (ol, "**1999** texto", cols=3..5)
+  compare:
+    descricao: Dois painéis lado a lado (dois ### seguidos de lista)
+  activity:
+    descricao: Passos grandes (ol) à esquerda + painel escuro de entrega (blockquote) à direita
+  quote:
+    descricao: Frase de impacto em tela cheia (blockquote; última linha = autoria)
+  agenda:
+    descricao: Linhas largas com horário (ol, "**19:15** título")
+  code:
+    descricao: Bloco de código escuro que preenche a área

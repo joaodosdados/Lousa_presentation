@@ -1,0 +1,34 @@
+# Notas de trabalho (apagar antes de publicar)
+PROXIMOS-PASSOS.md
+
+# Segredos e configuração pessoal: nunca versionar
+.env
+.env.*
+!.env.example
+lousa.yaml
+
+# Ambiente Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Gerados pela máquina
+v2/output/
+v2/.styles/
+*.bak
+.bob/
+
+# Aulas de cada pessoa ficam só na máquina dela; só os exemplos são versionados
+v2/decks/*
+!v2/decks/demo/
+!v2/decks/exemplo-iot-aula-01/
+
+# Sistema operacional e editores
+.DS_Store
+._*
+Thumbs.db
+
+# Apresentações binárias: o motor gera HTML, nunca PowerPoint
+*.pptx
+*.potx

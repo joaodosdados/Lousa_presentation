@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1432 600" font-family="Inter, Helvetica, Arial, sans-serif">
+  <defs>
+    <filter id="sh" x="-5%" y="-5%" width="110%" height="120%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#3c0028" flood-opacity=".16"/></filter>
+    <marker id="ar" markerWidth="3.6" markerHeight="3.6" refX="2.4" refY="1.8" orient="auto"><path d="M0 0 3.6 1.8 0 3.6z" fill="#ffa21c"/></marker>
+  </defs>
+
+  <!-- fonte de energia -->
+  <g filter="url(#sh)"><rect x="40" y="440" width="290" height="130" rx="20" fill="#fff" stroke="#ead7e3" stroke-width="2"/></g>
+  <g transform="translate(70 468)"><rect x="0" y="12" width="64" height="38" rx="6" fill="none" stroke="#88005b" stroke-width="6"/><rect x="64" y="22" width="8" height="18" fill="#88005b"/><rect x="9" y="21" width="30" height="20" fill="#ffa21c"/></g>
+  <text x="160" y="498" font-size="30" font-weight="800" fill="#88005b">Energia</text>
+  <text x="70" y="548" font-size="24" fill="#3b2a35">bateria · solar · rede</text>
+
+  <!-- sensor -->
+  <g filter="url(#sh)"><rect x="40" y="70" width="290" height="190" rx="20" fill="#fff" stroke="#ead7e3" stroke-width="2"/></g>
+  <rect x="40" y="70" width="290" height="14" rx="7" fill="#88005b"/>
+  <text x="70" y="140" font-size="22" font-weight="800" letter-spacing="2" fill="#c25e00">ENTRADA</text>
+  <text x="70" y="186" font-size="38" font-weight="800" fill="#88005b">Sensor</text>
+  <text x="70" y="226" font-size="24" fill="#3b2a35">termistor · câmera · GPS</text>
+
+  <!-- ADC -->
+  <path d="M338 165h74" stroke="#ffa21c" stroke-width="9" marker-end="url(#ar)" fill="none"/>
+  <text x="372" y="204" text-anchor="middle" font-size="22" font-weight="800" fill="#c25e00">ADC</text>
+
+  <!-- MCU -->
+  <g filter="url(#sh)"><rect x="430" y="40" width="400" height="360" rx="26" fill="#88005b"/></g>
+  <g stroke="#ffa21c" stroke-width="8" stroke-linecap="round">
+    <path d="M430 100h-26M430 160h-26M430 220h-26M430 280h-26M830 100h26M830 160h26M830 220h26M830 280h26M500 40v-20M560 40v-20M620 40v-20M700 40v-20M760 40v-20M500 400v20M560 400v20M620 400v20M700 400v20M760 400v20"/>
+  </g>
+  <text x="630" y="112" text-anchor="middle" font-size="22" font-weight="800" letter-spacing="3" fill="#ffd9a0">CÉREBRO</text>
+  <text x="630" y="178" text-anchor="middle" font-size="56" font-weight="800" fill="#fff">ESP32</text>
+  <text x="630" y="228" text-anchor="middle" font-size="27" fill="#fff">CPU 240 MHz · RAM · Flash</text>
+  <text x="630" y="268" text-anchor="middle" font-size="27" fill="#fff">roda o seu código Python</text>
+  <rect x="520" y="306" width="220" height="50" rx="25" fill="#ffa21c"/>
+  <text x="630" y="341" text-anchor="middle" font-size="26" font-weight="800" fill="#230017">firmware + OTA</text>
+
+  <!-- energia -> MCU -->
+  <path d="M330 505h150V402" stroke="#ffa21c" stroke-width="9" fill="none" stroke-linejoin="round" marker-end="url(#ar)"/>
+
+  <!-- rádio -->
+  <path d="M862 160h72" stroke="#ffa21c" stroke-width="9" marker-end="url(#ar)" fill="none"/>
+  <g filter="url(#sh)"><rect x="950" y="70" width="440" height="190" rx="20" fill="#fff" stroke="#ead7e3" stroke-width="2"/></g>
+  <rect x="950" y="70" width="440" height="14" rx="7" fill="#e67e00"/>
+  <text x="984" y="140" font-size="22" font-weight="800" letter-spacing="2" fill="#c25e00">COMUNICAÇÃO</text>
+  <text x="984" y="186" font-size="38" font-weight="800" fill="#c25e00">Rádio</text>
+  <text x="984" y="226" font-size="24" fill="#3b2a35">Wi-Fi · BLE · LoRa · 4G/5G</text>
+
+  <!-- atuador -->
+  <path d="M862 300h72" stroke="#ffa21c" stroke-width="9" marker-end="url(#ar)" fill="none"/>
+  <g filter="url(#sh)"><rect x="950" y="270" width="440" height="190" rx="20" fill="#fff" stroke="#ead7e3" stroke-width="2"/></g>
+  <rect x="950" y="270" width="440" height="14" rx="7" fill="#0f9d6b"/>
+  <text x="984" y="340" font-size="22" font-weight="800" letter-spacing="2" fill="#0f9d6b">SAÍDA</text>
+  <text x="984" y="386" font-size="38" font-weight="800" fill="#0f9d6b">Atuador</text>
+  <text x="984" y="426" font-size="24" fill="#3b2a35">relé · motor · válvula · LED</text>
+</svg>

@@ -1,0 +1,11 @@
+widgets:
+  default:
+    descricao: Conteúdo comum com título e corpo
+  cover:
+    descricao: Abertura simples
+  cards:
+    descricao: Lista curta distribuída em cards
+  image-right:
+    descricao: Conteúdo à esquerda e imagem à direita
+  quote:
+    descricao: Uma frase ou citação em destaque

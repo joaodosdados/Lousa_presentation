@@ -1,0 +1,34 @@
+# Configuração da Lousa. O comando `python3 lousa.py instalar` copia este
+# arquivo para `lousa.yaml` (que é seu e não vai para o GitHub).
+# As CHAVES ficam no `.env`, nunca aqui.
+
+# Qual IA usar no comando `python3 lousa.py gerar`:
+#   anthropic | openai | google | ollama
+provedor: anthropic
+
+# Estilo visual dos slides (pasta em v2/styles/):
+#   minimal           neutro
+#   unifacimp-wyden   identidade UniFacimp Wyden (o do deck de exemplo)
+estilo: unifacimp-wyden
+
+# Cada provedor tem o seu modelo. Troque pelo que preferir; os nomes mudam com
+# o tempo, então confira a lista atual na documentação do provedor.
+provedores:
+  anthropic:
+    modelo: claude-sonnet-4-5
+    chave_env: ANTHROPIC_API_KEY
+  openai:
+    modelo: gpt-4.1
+    chave_env: OPENAI_API_KEY
+    # base_url: https://api.openai.com/v1   # troque para usar uma API compatível
+  google:
+    modelo: gemini-2.5-pro
+    chave_env: GEMINI_API_KEY
+  ollama:
+    modelo: llama3.1          # `ollama pull llama3.1` antes de usar
+    base_url: http://127.0.0.1:11434
+
+# Um deck de ~30 slides precisa de bastante saída.
+max_tokens: 16000
+timeout_segundos: 300
+# temperatura: 0.3            # opcional; alguns modelos recusam este campo

@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1432 600" font-family="Inter, Helvetica, Arial, sans-serif">
+  <defs>
+    <filter id="sh" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#3c0028" flood-opacity=".14"/></filter>
+  </defs>
+
+  <!-- ===== CAMADA 1 : BORDA ===== -->
+  <g filter="url(#sh)">
+    <rect x="0" y="0" width="440" height="600" rx="24" fill="#fff" stroke="#ead7e3" stroke-width="2"/>
+    <path d="M0 24a24 24 0 0 1 24-24h392a24 24 0 0 1 24 24v76H0z" fill="#88005b"/>
+  </g>
+  <text x="32" y="44" font-size="20" font-weight="800" letter-spacing="3" fill="#ffd9a0">CAMADA 1</text>
+  <text x="32" y="82" font-size="36" font-weight="800" fill="#fff">Borda</text>
+  <!-- ícones: sensor, MCU, atuador -->
+  <g transform="translate(40 140)">
+    <!-- sensor termistor -->
+    <circle cx="50" cy="50" r="50" fill="#fbf3f8"/>
+    <path d="M50 18v36a14 14 0 1 0 0 0" fill="none"/>
+    <rect x="43" y="20" width="14" height="42" rx="7" fill="none" stroke="#88005b" stroke-width="6"/>
+    <circle cx="50" cy="70" r="13" fill="#88005b"/>
+    <rect x="46" y="38" width="8" height="30" fill="#ffa21c"/>
+  </g>
+  <g transform="translate(170 140)">
+    <!-- chip MCU -->
+    <circle cx="50" cy="50" r="50" fill="#fbf3f8"/>
+    <rect x="26" y="26" width="48" height="48" rx="7" fill="#88005b"/>
+    <rect x="38" y="38" width="24" height="24" rx="3" fill="#ffa21c"/>
+    <g stroke="#88005b" stroke-width="5" stroke-linecap="round">
+      <path d="M38 14v8M50 14v8M62 14v8M38 78v8M50 78v8M62 78v8M14 38h8M14 50h8M14 62h8M78 38h8M78 50h8M78 62h8"/>
+    </g>
+  </g>
+  <g transform="translate(300 140)">
+    <!-- atuador / relé -->
+    <circle cx="50" cy="50" r="50" fill="#fbf3f8"/>
+    <rect x="24" y="30" width="52" height="40" rx="6" fill="#88005b"/>
+    <path d="M54 34 40 52h10l-4 14 16-20H52z" fill="#ffa21c"/>
+  </g>
+  <text x="90" y="278" text-anchor="middle" font-size="22" font-weight="700" fill="#5d4b57">Sensor</text>
+  <text x="220" y="278" text-anchor="middle" font-size="22" font-weight="700" fill="#5d4b57">ESP32</text>
+  <text x="350" y="278" text-anchor="middle" font-size="22" font-weight="700" fill="#5d4b57">Atuador</text>
+  <text x="32" y="346" font-size="30" font-weight="800" fill="#88005b">Percebe e age</text>
+  <text x="32" y="386" font-size="26" fill="#3b2a35">Mede o mundo físico, filtra o</text>
+  <text x="32" y="418" font-size="26" fill="#3b2a35">ruído e decide o que vale a</text>
+  <text x="32" y="450" font-size="26" fill="#3b2a35">pena enviar.</text>
+  <g font-size="22" font-weight="800">
+    <rect x="32" y="490" width="170" height="44" rx="22" fill="#fbf3f8" stroke="#88005b" stroke-width="2"/>
+    <text x="117" y="520" text-anchor="middle" fill="#88005b">MicroPython</text>
+    <rect x="214" y="490" width="190" height="44" rx="22" fill="#fbf3f8" stroke="#88005b" stroke-width="2"/>
+    <text x="309" y="520" text-anchor="middle" fill="#88005b">UART · I²C · ADC</text>
+  </g>
+
+  <!-- seta 1 -->
+  <path d="M452 300h36" stroke="#ffa21c" stroke-width="10" stroke-linecap="round"/>
+  <path d="M480 280l22 20-22 20" fill="none" stroke="#ffa21c" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- ===== CAMADA 2 : REDE ===== -->
+  <g filter="url(#sh)">
+    <rect x="496" y="0" width="440" height="600" rx="24" fill="#fff" stroke="#ead7e3" stroke-width="2"/>
+    <path d="M496 24a24 24 0 0 1 24-24h392a24 24 0 0 1 24 24v76H496z" fill="#e67e00"/>
+  </g>
+  <text x="528" y="44" font-size="20" font-weight="800" letter-spacing="3" fill="#fff3d9">CAMADA 2</text>
+  <text x="528" y="82" font-size="36" font-weight="800" fill="#fff">Rede e mensageria</text>
+  <g transform="translate(536 140)">
+    <!-- wifi -->
+    <circle cx="50" cy="50" r="50" fill="#fff5e6"/>
+    <g fill="none" stroke="#e67e00" stroke-width="7" stroke-linecap="round">
+      <path d="M22 44a40 40 0 0 1 56 0"/><path d="M33 56a25 25 0 0 1 34 0"/><path d="M43 68a10 10 0 0 1 14 0"/>
+    </g>
+    <circle cx="50" cy="78" r="6" fill="#e67e00"/>
+  </g>
+  <g transform="translate(666 140)">
+    <!-- broker -->
+    <circle cx="50" cy="50" r="50" fill="#fff5e6"/>
+    <g stroke="#e67e00" stroke-width="5"><path d="M50 50 20 24M50 50 80 24M50 50 18 70M50 50 82 70M50 50 50 90"/></g>
+    <circle cx="20" cy="24" r="8" fill="#ffa21c"/><circle cx="80" cy="24" r="8" fill="#ffa21c"/>
+    <circle cx="18" cy="70" r="8" fill="#ffa21c"/><circle cx="82" cy="70" r="8" fill="#ffa21c"/><circle cx="50" cy="90" r="8" fill="#ffa21c"/>
+    <circle cx="50" cy="50" r="16" fill="#e67e00"/>
+  </g>
+  <g transform="translate(796 140)">
+    <!-- cadeado TLS -->
+    <circle cx="50" cy="50" r="50" fill="#fff5e6"/>
+    <path d="M36 46V36a14 14 0 0 1 28 0v10" fill="none" stroke="#e67e00" stroke-width="7" stroke-linecap="round"/>
+    <rect x="28" y="46" width="44" height="34" rx="7" fill="#e67e00"/>
+    <circle cx="50" cy="63" r="5" fill="#fff"/>
+  </g>
+  <text x="586" y="278" text-anchor="middle" font-size="22" font-weight="700" fill="#5d4b57">Wi-Fi · LoRa</text>
+  <text x="716" y="278" text-anchor="middle" font-size="22" font-weight="700" fill="#5d4b57">Broker</text>
+  <text x="846" y="278" text-anchor="middle" font-size="22" font-weight="700" fill="#5d4b57">TLS</text>
+  <text x="528" y="346" font-size="30" font-weight="800" fill="#c25e00">Transporta e entrega</text>
+  <text x="528" y="386" font-size="26" fill="#3b2a35">Quem publica não conhece quem</text>
+  <text x="528" y="418" font-size="26" fill="#3b2a35">consome. O broker garante a</text>
+  <text x="528" y="450" font-size="26" fill="#3b2a35">entrega (QoS 0, 1 ou 2).</text>
+  <g font-size="22" font-weight="800">
+    <rect x="528" y="490" width="120" height="44" rx="22" fill="#fff5e6" stroke="#e67e00" stroke-width="2"/>
+    <text x="588" y="520" text-anchor="middle" fill="#c25e00">MQTT</text>
+    <rect x="660" y="490" width="110" height="44" rx="22" fill="#fff5e6" stroke="#e67e00" stroke-width="2"/>
+    <text x="715" y="520" text-anchor="middle" fill="#c25e00">CoAP</text>
+    <rect x="782" y="490" width="122" height="44" rx="22" fill="#fff5e6" stroke="#e67e00" stroke-width="2"/>
+    <text x="843" y="520" text-anchor="middle" fill="#c25e00">TLS 1.3</text>
+  </g>
+
+  <!-- seta 2 -->
+  <path d="M948 300h36" stroke="#ffa21c" stroke-width="10" stroke-linecap="round"/>
+  <path d="M976 280l22 20-22 20" fill="none" stroke="#ffa21c" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- ===== CAMADA 3 : NUVEM ===== -->
+  <g filter="url(#sh)">
+    <rect x="992" y="0" width="440" height="600" rx="24" fill="#fff" stroke="#ead7e3" stroke-width="2"/>
+    <path d="M992 24a24 24 0 0 1 24-24h392a24 24 0 0 1 24 24v76H992z" fill="#230017"/>
+  </g>
+  <text x="1024" y="44" font-size="20" font-weight="800" letter-spacing="3" fill="#ffd9a0">CAMADA 3</text>
+  <text x="1024" y="82" font-size="36" font-weight="800" fill="#fff">Nuvem e aplicação</text>
+  <g transform="translate(1032 140)">
+    <!-- nuvem -->
+    <circle cx="50" cy="50" r="50" fill="#f3e9ef"/>
+    <path d="M30 68a15 15 0 0 1-1-30 22 22 0 0 1 42 4 13 13 0 0 1-1 26z" fill="#230017"/>
+  </g>
+  <g transform="translate(1162 140)">
+    <!-- banco -->
+    <circle cx="50" cy="50" r="50" fill="#f3e9ef"/>
+    <ellipse cx="50" cy="30" rx="26" ry="9" fill="#230017"/>
+    <path d="M24 30v38c0 5 12 10 26 10s26-5 26-10V30c0 5-12 10-26 10s-26-5-26-10z" fill="#230017"/>
+    <path d="M24 49c0 5 12 10 26 10s26-5 26-10" fill="none" stroke="#ffa21c" stroke-width="4"/>
+  </g>
+  <g transform="translate(1292 140)">
+    <!-- dashboard -->
+    <circle cx="50" cy="50" r="50" fill="#f3e9ef"/>
+    <rect x="24" y="56" width="12" height="20" rx="3" fill="#230017"/>
+    <rect x="44" y="40" width="12" height="36" rx="3" fill="#ffa21c"/>
+    <rect x="64" y="26" width="12" height="50" rx="3" fill="#230017"/>
+  </g>
+  <text x="1082" y="278" text-anchor="middle" font-size="22" font-weight="700" fill="#5d4b57">Cloud</text>
+  <text x="1212" y="278" text-anchor="middle" font-size="22" font-weight="700" fill="#5d4b57">Banco TS</text>
+  <text x="1342" y="278" text-anchor="middle" font-size="22" font-weight="700" fill="#5d4b57">Painel</text>
+  <text x="1024" y="346" font-size="30" font-weight="800" fill="#230017">Guarda, analisa, decide</text>
+  <text x="1024" y="386" font-size="26" fill="#3b2a35">Armazena séries temporais,</text>
+  <text x="1024" y="418" font-size="26" fill="#3b2a35">mostra dashboards e dispara</text>
+  <text x="1024" y="450" font-size="26" fill="#3b2a35">regras e alertas.</text>
+  <g font-size="22" font-weight="800">
+    <rect x="1024" y="490" width="124" height="44" rx="22" fill="#f3e9ef" stroke="#230017" stroke-width="2"/>
+    <text x="1086" y="520" text-anchor="middle" fill="#230017">Docker</text>
+    <rect x="1160" y="490" width="124" height="44" rx="22" fill="#f3e9ef" stroke="#230017" stroke-width="2"/>
+    <text x="1222" y="520" text-anchor="middle" fill="#230017">SQL</text>
+    <rect x="1296" y="490" width="104" height="44" rx="22" fill="#f3e9ef" stroke="#230017" stroke-width="2"/>
+    <text x="1348" y="520" text-anchor="middle" fill="#230017">API</text>
+  </g>
+</svg>

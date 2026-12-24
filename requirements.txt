@@ -1,0 +1,5 @@
+# Só duas dependências Python. O resto é biblioteca padrão.
+# O Chrome/Chromium/Edge NÃO é pip: só é necessário para `check` (verificação
+# visual); gerar o HTML (`build`) não precisa dele.
+PyYAML>=6.0
+Markdown>=3.5

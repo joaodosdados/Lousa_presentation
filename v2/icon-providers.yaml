@@ -1,0 +1,30 @@
+schema: 1
+default_provider: iconify
+
+# Somente configuração vive no projeto. Nenhum SVG é armazenado aqui.
+providers:
+  iconify:
+    timeout_seconds: 8
+    endpoints:
+      - https://api.iconify.design/{prefix}/{name}.svg
+      - https://api.simplesvg.com/{prefix}/{name}.svg
+      - https://api.unisvg.com/{prefix}/{name}.svg
+
+# Atalhos estáveis para o autor. Também é possível usar o id completo,
+# por exemplo :icon[material-symbols:database].
+aliases:
+  c: logos:c
+  cpp: logos:c-plusplus
+  csharp: logos:c-sharp
+  docker: logos:docker-icon
+  git: logos:git-icon
+  github: logos:github-icon
+  java: logos:java
+  javascript: logos:javascript
+  kubernetes: logos:kubernetes
+  postgresql: logos:postgresql
+  postgres: logos:postgresql
+  python: logos:python
+  react: logos:react
+  typescript: logos:typescript-icon
+

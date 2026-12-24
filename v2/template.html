@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="{{LANG}}" data-style="{{STYLE_ID}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="style-name" content="{{STYLE_NAME}}">
+  <title>{{TITLE}}</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+    body { background: #161616; }
+    .viewport { position: fixed; inset: 0; display: grid; place-items: center; }
+    .stage {
+      position: relative; width: 1600px; height: 900px;
+      transform-origin: center center; background: white; overflow: hidden;
+    }
+    .deck, .slide { position: absolute; inset: 0; width: 1600px; height: 900px; }
+    .slide { overflow: hidden; }
+    .slide[hidden] { display: none !important; }
+    .speaker-notes { display: none !important; }
+    .controls {
+      position: fixed; right: 18px; bottom: 16px; z-index: 10;
+      display: flex; align-items: center; gap: 8px; color: white;
+      font: 14px/1.2 system-ui, sans-serif;
+      opacity: 0; transition: opacity .15s ease;
+    }
+    .controls:hover, .controls:focus-within { opacity: 1; }
+    .controls button {
+      width: 38px; height: 38px; border: 1px solid rgba(255,255,255,.4);
+      border-radius: 999px; background: rgba(0,0,0,.55); color: white;
+      cursor: pointer;
+    }
+    @media print {
+      @page { size: 13.333333in 7.5in; margin: 0; }
+      html, body { width: auto; height: auto; overflow: visible; background: white; }
+      .viewport { position: static; display: block; }
+      .stage, .deck { position: static; width: 1600px; height: auto; transform: none !important; }
+      .slide, .slide[hidden] {
+        position: relative; display: block !important; width: 1600px; height: 900px;
+        break-after: page; page-break-after: always;
+      }
+      .controls { display: none; }
+    }
+  </style>
+  <style>{{STYLE_CSS}}</style>
+</head>
+<body>
+  <div class="viewport">
+    <div class="stage">
+      <main class="deck" aria-label="{{TITLE}}">
+{{SLIDES}}
+      </main>
+    </div>
+  </div>
+  <nav class="controls" aria-label="Navegação dos slides">
+    <button type="button" data-action="prev" aria-label="Slide anterior">←</button>
+    <span><span data-current>1</span>/{{SLIDE_COUNT}}</span>
+    <button type="button" data-action="next" aria-label="Próximo slide">→</button>
+  </nav>
+  <script>
+  (() => {
+    const stage = document.querySelector('.stage');
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const currentLabel = document.querySelector('[data-current]');
+    let current = Math.max(0, Math.min(slides.length - 1,
+      (parseInt(location.hash.slice(1), 10) || 1) - 1));
+
+    function resize() {
+      const scale = Math.min(innerWidth / 1600, innerHeight / 900);
+      stage.style.transform = `scale(${scale})`;
+    }
+    function show(index, updateHash = true) {
+      current = Math.max(0, Math.min(slides.length - 1, index));
+      slides.forEach((slide, i) => { slide.hidden = i !== current; });
+      currentLabel.textContent = String(current + 1);
+      document.title = `{{TITLE}} · ${current + 1}/${slides.length}`;
+      if (updateHash) history.replaceState(null, '', `#${current + 1}`);
+    }
+    function audit() {
+      const failures = [];
+      slides.forEach((slide, index) => {
+        const wasHidden = slide.hidden;
+        slide.hidden = false;
+        slide.style.visibility = 'hidden';
+        if (slide.scrollHeight > slide.clientHeight + 2 ||
+            slide.scrollWidth > slide.clientWidth + 2) {
+          failures.push({
+            slide: index + 1,
+            scrollWidth: slide.scrollWidth,
+            clientWidth: slide.clientWidth,
+            scrollHeight: slide.scrollHeight,
+            clientHeight: slide.clientHeight
+          });
+        }
+        slide.style.visibility = '';
+        slide.hidden = wasHidden;
+      });
+      document.documentElement.setAttribute('data-slide-audit',
+        JSON.stringify({slides: slides.length, overflow: failures}));
+      window.__slidesReady = true;
+    }
+
+    addEventListener('resize', resize);
+    addEventListener('hashchange', () => show((parseInt(location.hash.slice(1), 10) || 1) - 1, false));
+    addEventListener('keydown', event => {
+      if (['ArrowRight', 'PageDown', ' '].includes(event.key)) show(current + 1);
+      if (['ArrowLeft', 'PageUp'].includes(event.key)) show(current - 1);
+      if (event.key === 'Home') show(0);
+      if (event.key === 'End') show(slides.length - 1);
+    });
+    document.querySelector('[data-action="prev"]').addEventListener('click', () => show(current - 1));
+    document.querySelector('[data-action="next"]').addEventListener('click', () => show(current + 1));
+    resize();
+    show(current, false);
+    addEventListener('load', audit, {once: true});
+  })();
+  </script>
+</body>
+</html>

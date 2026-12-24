@@ -1,0 +1,6 @@
+schema: 1
+id: minimal
+name: Minimal Blue
+css: theme.css
+widgets: widgets.yaml
+default_widget: default
