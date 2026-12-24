@@ -145,6 +145,26 @@ ajuste `style.yaml`, `theme.css` e `widgets.yaml` e use o caminho em `style:` ou
 um bundle MCP com `python3 lousa.py estilo instalar|mcp|listar` (contrato em
 `docs/estilos-mcp.md`).
 
+## Imagens geradas por IA (opcional)
+
+Desligado por padrão, porque **cada imagem é cobrada** pelo provedor. Ligue com
+`imagens_ia: {ativo: true}` em `lousa.yaml` ou com `--imagens-ia`:
+
+```bash
+python3 lousa.py gerar "Aula de bolos caseiros para iniciantes" --imagens-ia
+```
+
+- O agente de arte define uma **direção de arte** única (estilo, luz, paleta) e ela é
+  aplicada a todas as imagens do deck, para o conjunto ficar coerente. Fica registrada no
+  `slides.md` como `direcao_arte`.
+- O autor dos slides escreve `![descrição](ia:cena em inglês)`; o sistema gera um JPEG por
+  marcador (até `max_por_deck`) e adiciona o crédito "Imagem gerada por IA".
+- Usa a API de imagens da OpenAI (`gpt-image-1`, chave `OPENAI_API_KEY` no `.env`; `base_url`
+  aceita APIs compatíveis, só por https). Tamanho e qualidade são listas fixas.
+- O mesmo pedido não é cobrado duas vezes (cache por hash em `assets/`), e a chave e a
+  configuração são checadas antes de qualquer chamada paga.
+- Se uma chamada falhar, as imagens seguintes são descartadas com um aviso e o deck sai sem elas.
+
 ## Segurança e privacidade
 
 - As chaves ficam só no `.env` (ignorado pelo Git). Nunca as cole em arquivo versionado.
@@ -152,6 +172,7 @@ um bundle MCP com `python3 lousa.py estilo instalar|mcp|listar` (contrato em
   que nada saia da sua máquina, use `provedor: ollama`.
 - A busca de fotos envia só a consulta curta (em inglês) ao Wikimedia Commons; desligue
   com `imagens_web: false` em `lousa.yaml` ou `--sem-imagens-web`.
+- Imagens por IA enviam a descrição da cena e a direção de arte ao provedor de imagens.
 - Suas aulas em `aulas/` e o seu `lousa.yaml` não são versionados.
 
 ## Estrutura do projeto
@@ -168,6 +189,7 @@ motor/                   o código
   fontes.py                catálogo de fontes OFL embutidas no HTML
   pdf.py                   exporta o deck para PDF pelo Chrome
   imagens.py               fotos livres do Wikimedia Commons
+  imagens_ia.py            ilustrações geradas por IA (opcional)
   icones.py                ícones remotos :tech[...] e :icon[...]
   estilos.py               carrega e instala estilos (pasta, Git, MCP)
   llm.py                   chamada ao provedor de IA

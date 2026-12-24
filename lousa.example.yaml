@@ -37,3 +37,17 @@ timeout_segundos: 300
 # Commons para ilustrar os slides. A consulta em inglês é enviada ao Commons.
 # Desligue com `false` ou use --sem-imagens-web.
 imagens_web: true
+
+# Ilustrações geradas por IA (opcional, DESLIGADO por padrão; cada imagem é cobrada pelo
+# provedor). Ligue com `ativo: true` ou use `--imagens-ia`. Todas as imagens do deck seguem a
+# mesma "direção de arte" definida pela IA, e recebem o crédito "Imagem gerada por IA".
+# A chave fica no .env (OPENAI_API_KEY). O modelo gpt-image-1 pode exigir verificação da
+# organização na OpenAI.
+imagens_ia:
+  ativo: false
+  modelo: gpt-image-1
+  chave_env: OPENAI_API_KEY
+  # base_url: https://api.openai.com/v1   # só https; aceita APIs compatíveis
+  tamanho: 1536x1024          # 1536x1024 | 1024x1536 | 1024x1024
+  qualidade: medium           # low | medium | high
+  max_por_deck: 8             # teto de imagens (e de custo) por deck

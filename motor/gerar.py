@@ -16,6 +16,7 @@ from pathlib import Path
 
 import yaml
 
+from . import imagens_ia
 from .build import BuildError, build
 from .comum import AULAS, RAIZ
 from .estilos import load_style, resolve_style
@@ -40,6 +41,7 @@ tema:
   fonte_titulo: "Nome"      # opcional, só para títulos
   fonte_mono: "Nome"        # opcional
   rodape: "texto curto"     # opcional, até 60 caracteres
+direcao_arte: "estilo das imagens"  # opcional, em inglês, uma frase
 observacao: "uma frase dizendo em que você se baseou"
 
 Regras:
@@ -53,6 +55,10 @@ Regras:
 - Fonte: só o nome da família. Prefira UMA destas, que vão embutidas no HTML e aparecem
   em qualquer máquina: {fontes}. Outro nome só aparece se estiver instalada em quem abrir.
   Combine, quando fizer sentido ao tom, uma serifa em `fonte_titulo` com uma sans em `fonte`.
+- `direcao_arte`: uma frase em inglês com o estilo visual que TODAS as imagens do deck devem
+  seguir (fotografia editorial ou ilustração plana, luz, paleta coerente com `brand` e
+  `highlight`, ambiente). Ex.: "editorial photography, soft natural window light, warm
+  burgundy and peach palette, shallow depth of field". Sem texto nem marcas na imagem.
 """
 
 SYSTEM_SLIDES = """Você é um designer instrucional que escreve slides de aula em Markdown.
@@ -139,8 +145,12 @@ def _copiar_assets(pasta: Path, logo: str | None, imagens: str | None) -> tuple[
     return nome_logo, nomes
 
 
-def _definir_tema(pedido: str, referencia: str, config: dict, provedor: str | None) -> tuple[dict, str]:
-    """Agente de arte: devolve (tema validado, observação). Em falha, tema vazio e o motivo."""
+def _definir_tema(pedido: str, referencia: str, config: dict,
+                  provedor: str | None) -> tuple[dict, str, str]:
+    """Agente de arte: devolve (tema validado, observação, direção de arte).
+
+    Em falha, tema vazio e o motivo na observação.
+    """
     entrada = f"Pedido do professor:\n{pedido}\n"
     if referencia:
         entrada += f"\nREFERÊNCIA:\n{referencia}\n"
@@ -149,12 +159,14 @@ def _definir_tema(pedido: str, referencia: str, config: dict, provedor: str | No
     try:
         dados = yaml.safe_load(bruto) or {}
         tema = validar(dados.get("tema") or {})
-        return tema, str(dados.get("observacao", ""))
+        return (tema, str(dados.get("observacao", "")),
+                imagens_ia.limpar(dados.get("direcao_arte", ""), imagens_ia.MAX_DIRECAO))
     except (yaml.YAMLError, AttributeError, TemaError) as exc:
-        return {}, f"o tema sugerido pela IA foi descartado ({exc}); usando as cores padrão"
+        return {}, f"o tema sugerido pela IA foi descartado ({exc}); usando as cores padrão", ""
 
 
-def _instrucoes_de_imagem(nome_logo: str | None, imagens_locais: list[str], web: bool) -> str:
+def _instrucoes_de_imagem(nome_logo: str | None, imagens_locais: list[str], web: bool,
+                          ia: str | None = None) -> str:
     linhas = []
     if nome_logo:
         linhas.append(f"- Existe a logo `{nome_logo}`: use `![logo]({nome_logo}){{: .logo}}` no slide de capa.")
@@ -165,6 +177,8 @@ def _instrucoes_de_imagem(nome_logo: str | None, imagens_locais: list[str], web:
         linhas.append("- Para ilustrar com foto real, escreva em uma linha própria "
                       "`![descrição](commons:consulta curta em inglês)`; o sistema busca no Wikimedia "
                       "Commons e cria o crédito. Use poucas, só quando a foto ajuda.")
+    if ia:
+        linhas.append(ia)
     if not linhas:
         linhas.append("- Não existem imagens: não use imagens e prefira widgets que não dependem de foto.")
     return "\n".join(linhas)
@@ -184,19 +198,26 @@ def gerar_deck(args: argparse.Namespace) -> int:
         print(f"erro: {pasta}/slides.md já existe; use --forcar para substituir", file=sys.stderr)
         return 1
     web = bool(config.get("imagens_web", True)) and not args.sem_imagens_web
+    ia = imagens_ia.ativo(config, args.imagens_ia)
     provedor = args.provedor or config.get("provedor", "anthropic")
 
     try:
+        if ia:
+            imagens_ia.validar(config)  # falha antes de qualquer chamada paga
         referencia = _ler_referencias(args.referencia or [])
         nome_logo, imagens_locais = _copiar_assets(pasta, args.logo, args.imagens)
 
         print(f"1/2 Definindo o tema visual com {provedor}…")
-        tema, observacao = _definir_tema(args.pedido, referencia, config, args.provedor)
+        tema, observacao, direcao = _definir_tema(args.pedido, referencia, config, args.provedor)
         print(f"    tema: {tema or 'padrão'}" + (f"\n    {observacao}" if observacao else ""))
+        if ia and direcao:
+            print(f"    direção de arte das imagens: {direcao}")
 
         widgets = "\n".join(f"- {n}: {w.get('descricao', '')}" for n, w in estilo["widgets"].items())
-        system = SYSTEM_SLIDES.format(widgets=widgets,
-                                      imagens=_instrucoes_de_imagem(nome_logo, imagens_locais, web))
+        system = SYSTEM_SLIDES.format(
+            widgets=widgets,
+            imagens=_instrucoes_de_imagem(nome_logo, imagens_locais, web,
+                                          imagens_ia.instrucao(config) if ia else None))
         print("2/2 Escrevendo os slides… (pode levar alguns minutos)")
         corpo = _sem_frontmatter(_limpar_resposta(completar(
             f"{args.pedido}\n\nNúmero aproximado de slides: {args.slides}\n",
@@ -211,11 +232,17 @@ def gerar_deck(args: argparse.Namespace) -> int:
     avisos: list[str] = []
     if web:
         corpo, avisos = resolver_imagens(corpo, pasta / "assets")
+    if ia:
+        print("Gerando imagens por IA (cada imagem é cobrada pelo provedor)…")
+        corpo, avisos_ia = imagens_ia.resolver(corpo, pasta / "assets", config, direcao)
+        avisos += avisos_ia
 
     titulo = args.titulo or (re.search(r"^#{1,2}\s+(.+)$", corpo, re.MULTILINE) or [None, args.pedido[:80]])[1]
     meta = {"titulo": titulo, "lang": "pt-BR", "style": estilo["id"]}
     if tema:
         meta["tema"] = tema
+    if ia and direcao:
+        meta["direcao_arte"] = direcao
     frontmatter = yaml.safe_dump(meta, allow_unicode=True, sort_keys=False)
     (pasta / "slides.md").write_text(f"---\n{frontmatter}---\n\n{corpo}\n", encoding="utf-8")
     print(f"✓ Markdown salvo em {pasta / 'slides.md'}")
