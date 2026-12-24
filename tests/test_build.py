@@ -1,25 +1,24 @@
 from __future__ import annotations
 
 import json
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 
-V2_DIR = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(V2_DIR))
+from motor.build import build
+from motor.comum import BuildError
+from motor.estilos import import_mcp, install
 
-from build import BuildError, build  # noqa: E402
-from style import import_mcp, install  # noqa: E402
+RAIZ = Path(__file__).resolve().parents[1]
 
 
-class MotorV2Tests(unittest.TestCase):
+class MotorTests(unittest.TestCase):
     def test_demo_build_is_standalone(self):
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp) / "demo.html"
-            build(str(V2_DIR / "decks" / "demo"), output=str(output))
+            build(str(RAIZ / "exemplos" / "demo"), output=str(output))
             html = output.read_text(encoding="utf-8")
             self.assertIn('data-widget="cover"', html)
             self.assertIn("data:image/jpeg;base64,", html)
@@ -29,7 +28,7 @@ class MotorV2Tests(unittest.TestCase):
     def test_local_style_install(self):
         with tempfile.TemporaryDirectory() as temp:
             destination = Path(temp) / "styles"
-            installed = install(str(V2_DIR / "styles" / "minimal"), destination, False)
+            installed = install(str(RAIZ / "estilos" / "minimal"), destination, False)
             self.assertEqual(installed.name, "minimal")
             self.assertTrue((installed / "style.yaml").is_file())
 
@@ -78,7 +77,7 @@ class MotorV2Tests(unittest.TestCase):
             with self.assertRaisesRegex(BuildError, "asset remoto não é permitido"):
                 build(str(deck), output=str(Path(temp) / "out.html"))
 
-    @patch("build.urlopen")
+    @patch("motor.icones.urlopen")
     def test_remote_tech_icon_is_fetched_and_embedded_without_disk_cache(self, urlopen):
         response = MagicMock()
         response.read.return_value = (
@@ -107,7 +106,7 @@ class MotorV2Tests(unittest.TestCase):
             self.assertFalse((deck / "assets").exists())
             self.assertEqual(urlopen.call_count, 2)
 
-    @patch("build.urlopen")
+    @patch("motor.icones.urlopen")
     def test_repeated_icon_is_downloaded_once_per_build(self, urlopen):
         response = MagicMock()
         response.read.return_value = (
@@ -125,7 +124,7 @@ class MotorV2Tests(unittest.TestCase):
             build(str(deck), output=str(Path(temp) / "out.html"))
             self.assertEqual(urlopen.call_count, 1)
 
-    @patch("build.urlopen")
+    @patch("motor.icones.urlopen")
     def test_icon_syntax_inside_code_is_not_downloaded(self, urlopen):
         with tempfile.TemporaryDirectory() as temp:
             deck = Path(temp) / "deck"

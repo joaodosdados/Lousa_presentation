@@ -1,9 +1,6 @@
-#!/usr/bin/env python3
-"""Build e valida a V2 no Chrome headless."""
-
+"""Verificação visual: gera o HTML e confere no Chrome headless se algum slide estoura."""
 from __future__ import annotations
 
-import argparse
 import html
 import json
 import re
@@ -13,8 +10,7 @@ import sys
 from pathlib import Path
 from typing import Optional
 
-from build import BuildError, build
-
+from .build import BuildError, build
 
 AUDIT_RE = re.compile(r'data-slide-audit="([^"]+)"')
 
@@ -33,13 +29,10 @@ def find_chrome() -> Optional[str]:
     return next((path for path in paths if Path(path).is_file()), None)
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("deck")
-    parser.add_argument("--style")
-    args = parser.parse_args()
+def verificar(deck: str, estilo: Optional[str] = None) -> int:
+    """Devolve 0 se o deck gera HTML e nenhum slide estoura; 1 caso contrário."""
     try:
-        output = build(args.deck, args.style)
+        output = build(deck, estilo)
     except BuildError as exc:
         print(f"FALHA build: {exc}", file=sys.stderr)
         return 1
@@ -66,7 +59,3 @@ def main() -> int:
         return 1
     print(f"✓ check: {audit['slides']} slides, sem overflow")
     return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

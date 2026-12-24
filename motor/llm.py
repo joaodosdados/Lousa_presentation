@@ -17,7 +17,8 @@ from typing import Optional
 
 import yaml
 
-ROOT = Path(__file__).resolve().parent.parent
+from .comum import RAIZ
+
 PROVEDORES = ("anthropic", "openai", "google", "ollama")
 
 
@@ -27,7 +28,7 @@ class LLMError(Exception):
 
 def carregar_env(path: Optional[Path] = None) -> None:
     """Lê KEY=VALOR do .env sem sobrescrever o que já está no ambiente."""
-    path = path or ROOT / ".env"
+    path = path or RAIZ / ".env"
     if not path.is_file():
         return
     for linha in path.read_text(encoding="utf-8").splitlines():
@@ -42,7 +43,7 @@ def carregar_env(path: Optional[Path] = None) -> None:
 
 def carregar_config(root: Optional[Path] = None) -> dict:
     """lousa.yaml do professor; na falta dele, o lousa.example.yaml."""
-    root = root or ROOT
+    root = root or RAIZ
     for nome in ("lousa.yaml", "lousa.example.yaml"):
         arquivo = root / nome
         if arquivo.is_file():
@@ -74,7 +75,7 @@ def _chave(cfg: dict) -> str:
     return valor
 
 
-def gerar(prompt: str, system: str = "", config: Optional[dict] = None,
+def completar(prompt: str, system: str = "", config: Optional[dict] = None,
           provedor: Optional[str] = None, modelo: Optional[str] = None) -> str:
     """Envia o prompt ao modelo configurado e devolve o texto da resposta."""
     config = config if config is not None else carregar_config()

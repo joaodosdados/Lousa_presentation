@@ -1,0 +1,121 @@
+"""Linha de comando da Lousa (`python3 lousa.py <comando>`)."""
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+from .build import BuildError, build
+from .check import find_chrome, verificar
+from .comum import RAIZ
+from .estilos import ESTILOS_INSTALADOS, import_mcp, install, listar
+from .gerar import gerar_deck
+
+DESCRICAO = """Lousa: gera slides de aula em HTML a partir de Markdown.
+
+Comandos:
+  instalar                 prepara .env e lousa.yaml
+  gerar "Pedido da aula"   a IA define o tema, escreve o deck e gera o HTML
+  build <deck>             Markdown -> HTML (sem IA)
+  check <deck>             build + verificação visual no Chrome
+  estilo ...               instala estilos de pasta, Git ou bundle MCP
+"""
+
+
+def cmd_instalar(_: argparse.Namespace) -> int:
+    for exemplo, destino in ((".env.example", ".env"), ("lousa.example.yaml", "lousa.yaml")):
+        if (RAIZ / destino).exists():
+            print(f"= {destino} já existe, mantido")
+        else:
+            shutil.copyfile(RAIZ / exemplo, RAIZ / destino)
+            print(f"✓ {destino} criado a partir de {exemplo}")
+    print("✓ Chrome/Chromium/Edge encontrado (o comando `check` está disponível)"
+          if find_chrome() else
+          "! Chrome/Chromium/Edge não encontrado: só o comando `check` precisa dele")
+    print("\nPróximo passo: coloque sua chave no .env (ou use `provedor: ollama` em lousa.yaml) e rode:")
+    print('  python3 lousa.py gerar "Aula de introdução a redes para a IBM, 20 slides"')
+    return 0
+
+
+def cmd_build(args: argparse.Namespace) -> int:
+    try:
+        build(args.deck, args.estilo, args.saida)
+        return 0
+    except BuildError as exc:
+        print(f"erro: {exc}", file=sys.stderr)
+        return 1
+
+
+def cmd_check(args: argparse.Namespace) -> int:
+    return verificar(args.deck, args.estilo)
+
+
+def cmd_estilo(args: argparse.Namespace) -> int:
+    try:
+        if args.acao == "instalar":
+            install(args.origem, ESTILOS_INSTALADOS, args.forcar)
+        elif args.acao == "mcp":
+            import_mcp(args.bundle.resolve(), ESTILOS_INSTALADOS, args.forcar)
+        else:
+            for estilo_id, nome in listar():
+                print(f"{estilo_id}\t{nome}")
+        return 0
+    except (BuildError, json.JSONDecodeError, subprocess.CalledProcessError) as exc:
+        print(f"erro: {exc}", file=sys.stderr)
+        return 1
+
+
+def _parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="lousa.py", description=DESCRICAO,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest="comando", required=True)
+
+    sub.add_parser("instalar", help="cria .env e lousa.yaml a partir dos exemplos") \
+        .set_defaults(func=cmd_instalar)
+
+    g = sub.add_parser("gerar", help="a IA define o tema, escreve o deck e gera o HTML")
+    g.add_argument("pedido", help="o que você quer, em linguagem natural: tema, público, "
+                                  "organização (ex.: IBM, FUNAI), tom, número de slides")
+    g.add_argument("--referencia", action="append", metavar="ARQUIVO",
+                   help="modelo de exemplo para inferir cores e fontes (.pptx, .potx, .css, .md, "
+                        ".txt, .yaml, .json); pode repetir")
+    g.add_argument("--logo", help="arquivo da logo (jpg, png, svg ou webp)")
+    g.add_argument("--imagens", metavar="PASTA", help="pasta com imagens suas para usar nos slides")
+    g.add_argument("--sem-imagens-web", action="store_true",
+                   help="não buscar fotos no Wikimedia Commons")
+    g.add_argument("--nome", help="nome da pasta do deck em aulas/ (padrão: derivado do pedido)")
+    g.add_argument("--titulo", help="título do deck (padrão: o primeiro título dos slides)")
+    g.add_argument("--slides", type=int, default=20, help="número aproximado de slides (padrão: 20)")
+    g.add_argument("--estilo", help="estilo em estilos/ (padrão: o de lousa.yaml)")
+    g.add_argument("--provedor", help="anthropic | openai | google | ollama (padrão: o de lousa.yaml)")
+    g.add_argument("--forcar", action="store_true", help="substitui um deck existente")
+    g.set_defaults(func=gerar_deck)
+
+    for nome, func, ajuda in (("build", cmd_build, "Markdown -> HTML"),
+                              ("check", cmd_check, "build + verificação visual no Chrome")):
+        p = sub.add_parser(nome, help=ajuda)
+        p.add_argument("deck", help="pasta do deck (contém slides.md)")
+        p.add_argument("--estilo", help="sobrescreve o estilo do deck")
+        if nome == "build":
+            p.add_argument("--saida", help="caminho do HTML (padrão: saida/<deck>.html)")
+        p.set_defaults(func=func)
+
+    e = sub.add_parser("estilo", help="gerencia estilos instalados em estilos/_instalados/")
+    esub = e.add_subparsers(dest="acao", required=True)
+    inst = esub.add_parser("instalar", help="instala de uma pasta ou de um repositório Git")
+    inst.add_argument("origem")
+    mcp = esub.add_parser("mcp", help="importa um bundle JSON no contrato MCP (docs/estilos-mcp.md)")
+    mcp.add_argument("bundle", type=Path)
+    for p in (inst, mcp):
+        p.add_argument("--forcar", action="store_true", help="substitui um estilo já instalado")
+    esub.add_parser("listar", help="lista os estilos instalados")
+    e.set_defaults(func=cmd_estilo)
+    return parser
+
+
+def main() -> int:
+    args = _parser().parse_args()
+    return args.func(args)

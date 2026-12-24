@@ -1,18 +1,79 @@
-#!/usr/bin/env python3
-"""Instala style packs de diretório, Git ou bundle normalizado por MCP."""
+"""Style packs: carregar os embutidos, instalar de pasta/Git e importar bundle MCP.
 
+Um style pack é uma pasta com style.yaml, theme.css e widgets.yaml (+ assets/).
+Os embutidos ficam em `estilos/`; os instalados, em `estilos/_instalados/`.
+Contrato do bundle MCP: docs/estilos-mcp.md.
+"""
 from __future__ import annotations
 
-import argparse
 import base64
 import json
 import shutil
 import subprocess
-import sys
 import tempfile
 from pathlib import Path, PurePosixPath
 
-from build import BuildError, INSTALLED_STYLES_DIR, load_style
+from .comum import (ESTILOS, ESTILOS_INSTALADOS, SAFE_NAME_RE, BuildError,
+                    carregar_yaml, dentro_de)
+
+
+def load_style(style_dir: Path) -> dict:
+    style_dir = style_dir.resolve()
+    manifest = carregar_yaml(style_dir / "style.yaml")
+    if manifest.get("schema") != 1:
+        raise BuildError(f"{style_dir}/style.yaml: `schema` precisa ser 1")
+
+    style_id = str(manifest.get("id", "")).strip()
+    if not SAFE_NAME_RE.match(style_id):
+        raise BuildError("style.yaml: `id` precisa usar letras, números, _ ou -")
+
+    css_path = (style_dir / str(manifest.get("css", "theme.css"))).resolve()
+    widgets_path = (style_dir / str(manifest.get("widgets", "widgets.yaml"))).resolve()
+    if not dentro_de(css_path, style_dir) or not dentro_de(widgets_path, style_dir):
+        raise BuildError("style.yaml não pode apontar para fora do style pack")
+    if not css_path.is_file():
+        raise BuildError(f"CSS do estilo não encontrado: {css_path}")
+
+    widgets_doc = carregar_yaml(widgets_path)
+    widgets = widgets_doc.get("widgets")
+    if not isinstance(widgets, dict) or not widgets:
+        raise BuildError("widgets.yaml precisa declarar `widgets:` com ao menos um item")
+    invalid = [name for name in widgets if not SAFE_NAME_RE.match(str(name))]
+    if invalid:
+        raise BuildError(f"nomes de widget inválidos: {', '.join(map(str, invalid))}")
+
+    default_widget = str(manifest.get("default_widget", "default"))
+    if default_widget not in widgets:
+        raise BuildError(f"default_widget `{default_widget}` não existe em widgets.yaml")
+
+    return {
+        "dir": style_dir,
+        "id": style_id,
+        "name": str(manifest.get("name", manifest.get("nome", style_id))),
+        "manifest": manifest,
+        "css_path": css_path,
+        "widgets": widgets,
+        "default_widget": default_widget,
+    }
+
+
+def resolve_style(value: str, deck_dir: Path) -> Path:
+    raw = Path(value).expanduser()
+    candidates = []
+    if raw.is_absolute():
+        candidates.append(raw)
+    else:
+        candidates.extend([
+            (deck_dir / raw),
+            (Path.cwd() / raw),
+            (ESTILOS / value),
+            (ESTILOS_INSTALADOS / value),
+        ])
+    for candidate in candidates:
+        if (candidate / "style.yaml").is_file():
+            return candidate.resolve()
+    looked = "\n  - ".join(str(p) for p in candidates)
+    raise BuildError(f"estilo `{value}` não encontrado. Procurei em:\n  - {looked}")
 
 
 MAX_FILES = 2000
@@ -101,36 +162,9 @@ def import_mcp(bundle_path: Path, destination_root: Path, force: bool) -> Path:
         return _install_dir(root, destination_root, force)
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--styles-dir", type=Path, default=INSTALLED_STYLES_DIR)
-    sub = parser.add_subparsers(dest="command", required=True)
-    install_parser = sub.add_parser("install")
-    install_parser.add_argument("source")
-    install_parser.add_argument("--force", action="store_true")
-    mcp_parser = sub.add_parser("import-mcp")
-    mcp_parser.add_argument("bundle", type=Path)
-    mcp_parser.add_argument("--force", action="store_true")
-    sub.add_parser("list")
-    args = parser.parse_args()
-
-    try:
-        if args.command == "install":
-            install(args.source, args.styles_dir.resolve(), args.force)
-        elif args.command == "import-mcp":
-            import_mcp(args.bundle.resolve(), args.styles_dir.resolve(), args.force)
-        else:
-            if not args.styles_dir.exists():
-                return 0
-            for path in sorted(args.styles_dir.iterdir()):
-                if (path / "style.yaml").is_file():
-                    style = load_style(path)
-                    print(f"{style['id']}\t{style['name']}")
-        return 0
-    except (BuildError, json.JSONDecodeError, subprocess.CalledProcessError) as exc:
-        print(f"erro: {exc}", file=sys.stderr)
-        return 1
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
+def listar(destination_root: Path = ESTILOS_INSTALADOS) -> list[tuple[str, str]]:
+    """(id, nome) dos estilos instalados em `destination_root`."""
+    if not destination_root.exists():
+        return []
+    return [(s["id"], s["name"]) for s in
+            (load_style(p) for p in sorted(destination_root.iterdir()) if (p / "style.yaml").is_file())]

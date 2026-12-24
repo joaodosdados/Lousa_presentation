@@ -39,12 +39,12 @@ com este formato:
 
 ## Responsabilidades do motor
 
-`style.py import-mcp`:
+`lousa.py estilo mcp`:
 
 - bloqueia caminhos absolutos e `..`;
 - limita quantidade e tamanho de arquivos;
 - valida `style.yaml`, `widgets.yaml` e `theme.css`;
-- instala em `v2/.styles/<style_id>/`.
+- instala em `estilos/_instalados/<style_id>/`.
 
 `build.py` usa apenas o resultado local. Assim autenticação, disponibilidade e
 mudanças do MCP não afetam uma apresentação já sincronizada.

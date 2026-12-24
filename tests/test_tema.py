@@ -8,13 +8,9 @@ import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
-V2_DIR = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(V2_DIR))
-sys.path.insert(0, str(V2_DIR.parent))
-
-import imagens  # noqa: E402
-import tema  # noqa: E402
-from build import BuildError, build  # noqa: E402
+from motor import imagens, tema
+from motor.build import build
+from motor.comum import BuildError
 
 JPEG = b"\xff\xd8\xff\xe0" + b"0" * 64
 THEME_XML = (
@@ -118,22 +114,22 @@ class ImagensTests(unittest.TestCase):
 
 class GerarTests(unittest.TestCase):
     def test_pipeline_com_ia_simulada(self):
-        import lousa
+        from motor import cli, gerar
         respostas = iter([
             'tema:\n  brand: "#006400"\n  highlight: "#c8a415"\n  rodape: "FUNAI"\nobservacao: "verde institucional"',
             "<!-- widget: cover -->\n\n# Povos indígenas\n\n---\n\n<!-- widget: cards -->\n\n## Direitos\n\n- **A** um\n- **B** dois",
         ])
         with tempfile.TemporaryDirectory() as temp, \
-                patch.object(lousa, "DECKS", Path(temp)), \
-                patch.object(lousa, "gerar", lambda *a, **k: next(respostas)), \
-                patch.object(lousa, "carregar_env"), \
-                patch.object(lousa, "carregar_config", lambda: {"estilo": "aula", "imagens_web": False}), \
-                patch.object(lousa, "build", lambda d: Path(d) / "x.html"):
+                patch.object(gerar, "AULAS", Path(temp)), \
+                patch.object(gerar, "completar", lambda *a, **k: next(respostas)), \
+                patch.object(gerar, "carregar_env"), \
+                patch.object(gerar, "carregar_config", lambda: {"estilo": "aula", "imagens_web": False}), \
+                patch.object(gerar, "build", lambda d: Path(d) / "x.html"):
             logo = Path(temp) / "minha-logo.svg"
             logo.write_text("<svg xmlns='http://www.w3.org/2000/svg'/>", encoding="utf-8")
             with patch.object(sys, "argv", ["lousa.py", "gerar", "Aula para a FUNAI", "--nome", "funai",
                                             "--logo", str(logo)]):
-                self.assertEqual(lousa.main(), 0)
+                self.assertEqual(cli.main(), 0)
             texto = (Path(temp) / "funai" / "slides.md").read_text(encoding="utf-8")
             self.assertIn("style: aula", texto)
             self.assertIn("brand: '#006400'", texto)

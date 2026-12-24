@@ -14,15 +14,13 @@ __pycache__/
 *.py[cod]
 
 # Gerados pela máquina
-v2/output/
-v2/.styles/
+saida/
+estilos/_instalados/
 *.bak
 .bob/
 
-# Aulas de cada pessoa ficam só na máquina dela; só os exemplos são versionados
-v2/decks/*
-!v2/decks/demo/
-!v2/decks/exemplo-iot-aula-01/
+# Aulas de cada pessoa ficam só na máquina dela; os exemplos ficam em exemplos/
+aulas/
 
 # Sistema operacional e editores
 .DS_Store

@@ -6,7 +6,7 @@
 #   anthropic | openai | google | ollama
 provedor: anthropic
 
-# Estilo visual dos slides (pasta em v2/styles/):
+# Estilo visual dos slides (pasta em estilos/):
 #   aula              neutro; cores, fonte e rodapé vêm do `tema:` de cada deck
 #   minimal           simples, com 5 layouts
 estilo: aula

@@ -5,7 +5,7 @@ Motor de slides para aulas. Você escreve (ou pede para uma IA escrever) um
 funciona offline e traz notas do professor.
 
 - **Markdown** guarda o conteúdo, sem conhecer a marca.
-- **Style packs** definem os layouts (`v2/styles/`): `aula` (15 widgets, sem marca) e `minimal`.
+- **Style packs** definem os layouts (`estilos/`): `aula` (15 widgets, sem marca) e `minimal`.
 - **Tema por deck** define cores, fonte e rodapé, e a IA o infere do seu pedido
   ("aula para a IBM") ou de um modelo que você envie.
 - **Widgets** são layouts com nome (`cover`, `cards`, `stats`, `timeline`…), escolhidos
@@ -32,8 +32,8 @@ python3 lousa.py instalar        # cria .env e lousa.yaml a partir dos exemplos
 Teste sem IA e sem chave, com o deck de demonstração:
 
 ```bash
-python3 lousa.py build v2/decks/demo
-# abra v2/output/demo.html no navegador
+python3 lousa.py build exemplos/demo
+# abra saida/demo.html no navegador
 ```
 
 ## Gerando uma aula com IA
@@ -66,11 +66,11 @@ Commons, que entram com crédito. O comando mostra o tema escolhido e em que ele
 baseou. **Confira**: a IA pode errar a cor de uma marca; basta editar o bloco `tema:`
 do `slides.md` e rodar `build` de novo.
 
-O deck fica em `v2/decks/<nome>/slides.md` e o HTML em `v2/output/`:
+O deck fica em `aulas/<nome>/slides.md` e o HTML em `saida/`:
 
 ```bash
-python3 lousa.py build v2/decks/<nome>
-python3 lousa.py check v2/decks/<nome>   # exige Chrome; detecta texto que estoura o slide
+python3 lousa.py build aulas/<nome>
+python3 lousa.py check aulas/<nome>   # exige Chrome; detecta texto que estoura o slide
 ```
 
 Outras opções do `gerar`: `--nome`, `--titulo`, `--slides`, `--estilo`, `--provedor`,
@@ -107,8 +107,8 @@ O que eu falo neste slide.
 - Slides são separados por uma linha `---`.
 - Imagens ficam em `assets/` ao lado do `slides.md` e são embutidas no HTML.
 - Ícones: `:tech[python]` e `:icon[material-symbols:database]` (baixados no build).
-- Os widgets de cada estilo estão em `v2/styles/<estilo>/widgets.yaml`; veja
-  `v2/decks/exemplo-iot-aula-01` para um deck completo.
+- Os widgets de cada estilo estão em `estilos/<estilo>/widgets.yaml`; veja
+  `exemplos/exemplo-iot-aula-01` para um deck completo.
 
 ## Tema (cores, fonte, rodapé) por deck
 
@@ -130,10 +130,11 @@ um arquivo em `assets/`, usado no slide de capa com `![logo](logo.svg){: .logo}`
 
 ## Criando um estilo próprio
 
-Para mudar **layouts**, não só cores: copie `v2/styles/aula/` para uma pasta nova,
+Para mudar **layouts**, não só cores: copie `estilos/aula/` para uma pasta nova,
 ajuste `style.yaml`, `theme.css` e `widgets.yaml` e use o caminho em `style:` ou em
-`--estilo`. Estilos também podem ser instalados de Git ou de um servidor MCP: veja
-`v2/style.py` e `v2/MCP_STYLE_CONTRACT.md`.
+`--estilo`. Estilos também podem ser instalados de uma pasta, de um repositório Git ou de
+um bundle MCP com `python3 lousa.py estilo instalar|mcp|listar` (contrato em
+`docs/estilos-mcp.md`).
 
 ## Segurança e privacidade
 
@@ -142,12 +143,39 @@ ajuste `style.yaml`, `theme.css` e `widgets.yaml` e use o caminho em `style:` ou
   que nada saia da sua máquina, use `provedor: ollama`.
 - A busca de fotos envia só a consulta curta (em inglês) ao Wikimedia Commons; desligue
   com `imagens_web: false` em `lousa.yaml` ou `--sem-imagens-web`.
-- Suas aulas em `v2/decks/` e o seu `lousa.yaml` não são versionados.
+- Suas aulas em `aulas/` e o seu `lousa.yaml` não são versionados.
+
+## Estrutura do projeto
+
+```
+lousa.py                 ponto de entrada (python3 lousa.py ...)
+lousa.example.yaml       configuração: provedor de IA, modelo, estilo
+.env.example             modelo do .env com as chaves de API
+motor/                   o código
+  cli.py                   comandos: instalar, gerar, build, check, estilo
+  gerar.py                 pipeline da IA: tema -> slides -> imagens
+  build.py                 Markdown + estilo + tema -> HTML
+  tema.py                  valida o tema e lê cores/fontes de um .pptx
+  imagens.py               fotos livres do Wikimedia Commons
+  icones.py                ícones remotos :tech[...] e :icon[...]
+  estilos.py               carrega e instala estilos (pasta, Git, MCP)
+  llm.py                   chamada ao provedor de IA
+  check.py                 verificação visual no Chrome
+  comum.py                 caminhos e erro compartilhados
+  dados/                   template.html e icon-providers.yaml
+estilos/                 layouts: aula e minimal
+exemplos/                decks de exemplo: demo e exemplo-iot-aula-01
+docs/                    contrato de estilos MCP
+tests/                   testes
+aulas/                   suas aulas (criada pelo `gerar`; não vai para o Git)
+saida/                   HTMLs gerados (não vai para o Git)
+```
+
 
 ## Testes
 
 ```bash
-python3 -m unittest discover -s v2/tests
+python3 -m unittest
 ```
 
 ## Licença
