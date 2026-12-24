@@ -92,6 +92,8 @@ def _parser() -> argparse.ArgumentParser:
     g.add_argument("--imagens", metavar="PASTA", help="pasta com imagens suas para usar nos slides")
     g.add_argument("--sem-imagens-web", action="store_true",
                    help="não buscar fotos no Wikimedia Commons")
+    g.add_argument("--sem-revisao", action="store_true",
+                   help="não revisar o layout no Chrome (por padrão, a IA encurta slides que estouram)")
     g.add_argument("--imagens-ia", action="store_true",
                    help="gera ilustrações por IA (cobradas pelo provedor; veja imagens_ia em lousa.yaml)")
     g.add_argument("--nome", help="nome da pasta do deck em aulas/ (padrão: derivado do pedido)")

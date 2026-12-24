@@ -108,7 +108,7 @@ class ImagensIATests(unittest.TestCase):
                 patch.object(gerar, "build", lambda d: Path(d) / "x.html"), \
                 patch.object(imagens_ia, "_post", falso), \
                 patch.object(sys, "argv", ["lousa.py", "gerar", "Aula de bolos", "--nome", "bolos",
-                                           "--imagens-ia"]):
+                                           "--imagens-ia", "--sem-revisao"]):
             self.assertEqual(cli.main(), 0)
             texto = (Path(temp) / "bolos" / "slides.md").read_text(encoding="utf-8")
             self.assertIn("direcao_arte: editorial photography, burgundy and peach palette", texto)

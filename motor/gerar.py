@@ -16,8 +16,9 @@ from pathlib import Path
 
 import yaml
 
-from . import imagens_ia
+from . import imagens_ia, revisar
 from .build import BuildError, build
+from .check import find_chrome
 from .comum import AULAS, RAIZ
 from .estilos import load_style, resolve_style
 from .fontes import CATALOGO
@@ -254,5 +255,10 @@ def gerar_deck(args: argparse.Namespace) -> int:
         print(f"! o deck foi salvo, mas o build falhou: {exc}\n"
               f"  Corrija o slides.md e rode: python3 lousa.py build {pasta}", file=sys.stderr)
         return 1
+    if not args.sem_revisao and find_chrome():
+        print("Revisando o layout (slides que estouram são encurtados pela IA)…")
+        for aviso in revisar.corrigir(pasta, build, config, estilo["widgets"],
+                                      estilo["default_widget"], args.provedor):
+            print(f"! {aviso}", file=sys.stderr)
     print(f"Abra no navegador: {saida}")
     return 0

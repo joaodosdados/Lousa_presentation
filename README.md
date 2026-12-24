@@ -76,7 +76,12 @@ python3 lousa.py pdf aulas/<nome>     # exige Chrome; PDF em saida/<nome>.pdf, 1
 ```
 
 Outras opções do `gerar`: `--nome`, `--titulo`, `--slides`, `--estilo`, `--provedor`,
-`--sem-imagens-web`, `--forcar` (sobrescreve um deck existente).
+`--sem-imagens-web`, `--imagens-ia`, `--sem-revisao`, `--forcar` (sobrescreve um deck existente).
+
+**Revisão automática de layout.** Se há Chrome, o `gerar` abre o deck, detecta slides cujo
+conteúdo estoura a tela e pede à IA uma versão mais curta só daquele slide (até 2 rodadas). A
+reescrita só é aceita se mantiver o widget, as imagens e os créditos e se for menor; o que não
+couber é avisado para você ajustar à mão. Sem Chrome, a etapa é pulada. Desligue com `--sem-revisao`.
 
 ## Formato do `slides.md`
 
@@ -193,7 +198,8 @@ motor/                   o código
   icones.py                ícones remotos :tech[...] e :icon[...]
   estilos.py               carrega e instala estilos (pasta, Git, MCP)
   llm.py                   chamada ao provedor de IA
-  check.py                 verificação visual no Chrome
+  check.py                 verificação visual no Chrome (detecta overflow)
+  revisar.py               a IA encurta os slides que estouram
   comum.py                 caminhos e erro compartilhados
   dados/                   template.html, icon-providers.yaml e fontes/ (woff2 + licenças)
 estilos/                 layouts: aula e minimal

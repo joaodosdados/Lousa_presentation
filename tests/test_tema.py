@@ -148,7 +148,7 @@ class GerarTests(unittest.TestCase):
             logo = Path(temp) / "minha-logo.svg"
             logo.write_text("<svg xmlns='http://www.w3.org/2000/svg'/>", encoding="utf-8")
             with patch.object(sys, "argv", ["lousa.py", "gerar", "Aula para a FUNAI", "--nome", "funai",
-                                            "--logo", str(logo)]):
+                                            "--logo", str(logo), "--sem-revisao"]):
                 self.assertEqual(cli.main(), 0)
             texto = (Path(temp) / "funai" / "slides.md").read_text(encoding="utf-8")
             self.assertIn("style: aula", texto)

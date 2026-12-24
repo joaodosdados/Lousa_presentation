@@ -29,6 +29,31 @@ def find_chrome() -> Optional[str]:
     return next((path for path in paths if Path(path).is_file()), None)
 
 
+class ChromeError(Exception):
+    """Chrome ausente ou falha ao auditar o layout (mensagem segura para exibir)."""
+
+
+def auditar(output: Path) -> dict:
+    """Abre o HTML no Chrome headless e devolve `{"slides": n, "overflow": [...]}`."""
+    chrome = find_chrome()
+    if not chrome:
+        raise ChromeError("Chrome, Chromium ou Edge não encontrado")
+    command = [
+        chrome, "--headless=new", "--disable-gpu", "--no-sandbox",
+        "--allow-file-access-from-files", "--dump-dom", output.as_uri(),
+    ]
+    try:
+        result = subprocess.run(command, text=True, capture_output=True, timeout=45)
+    except subprocess.TimeoutExpired:
+        raise ChromeError("o Chrome demorou demais para abrir o deck") from None
+    if result.returncode:
+        raise ChromeError(result.stderr.strip() or f"o Chrome saiu com código {result.returncode}")
+    match = AUDIT_RE.search(result.stdout)
+    if not match:
+        raise ChromeError("a página não publicou a auditoria de layout")
+    return json.loads(html.unescape(match.group(1)))
+
+
 def verificar(deck: str, estilo: Optional[str] = None) -> int:
     """Devolve 0 se o deck gera HTML e nenhum slide estoura; 1 caso contrário."""
     try:
@@ -36,24 +61,11 @@ def verificar(deck: str, estilo: Optional[str] = None) -> int:
     except BuildError as exc:
         print(f"FALHA build: {exc}", file=sys.stderr)
         return 1
-
-    chrome = find_chrome()
-    if not chrome:
-        print("FALHA: Chrome, Chromium ou Edge não encontrado", file=sys.stderr)
+    try:
+        audit = auditar(output)
+    except ChromeError as exc:
+        print(f"FALHA: {exc}", file=sys.stderr)
         return 1
-    command = [
-        chrome, "--headless=new", "--disable-gpu", "--no-sandbox",
-        "--allow-file-access-from-files", "--dump-dom", output.as_uri(),
-    ]
-    result = subprocess.run(command, text=True, capture_output=True, timeout=45)
-    if result.returncode:
-        print(result.stderr, file=sys.stderr)
-        return result.returncode
-    match = AUDIT_RE.search(result.stdout)
-    if not match:
-        print("FALHA: página não publicou a auditoria de layout", file=sys.stderr)
-        return 1
-    audit = json.loads(html.unescape(match.group(1)))
     if audit["overflow"]:
         print(f"FALHA: overflow: {audit['overflow']}", file=sys.stderr)
         return 1
