@@ -1,6 +1,6 @@
 schema: 1
-id: unifacimp-wyden
-name: Centro Universitário UniFacimp Wyden
+id: aula
+name: Aula (neutro, tema por deck)
 css: theme.css
 widgets: widgets.yaml
 default_widget: default

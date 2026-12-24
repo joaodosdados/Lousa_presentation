@@ -1,0 +1,145 @@
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+from unittest.mock import patch
+
+V2_DIR = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(V2_DIR))
+sys.path.insert(0, str(V2_DIR.parent))
+
+import imagens  # noqa: E402
+import tema  # noqa: E402
+from build import BuildError, build  # noqa: E402
+
+JPEG = b"\xff\xd8\xff\xe0" + b"0" * 64
+THEME_XML = (
+    '<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:themeElements>'
+    '<a:clrScheme name="x"><a:dk2><a:srgbClr val="0F62FE"/></a:dk2>'
+    '<a:accent1><a:srgbClr val="FF832B"/></a:accent1></a:clrScheme>'
+    '<a:fontScheme name="f"><a:majorFont><a:latin typeface="IBM Plex Sans"/></a:majorFont>'
+    '<a:minorFont><a:latin typeface="Arial"/></a:minorFont></a:fontScheme>'
+    "</a:themeElements></a:theme>"
+)
+
+
+class TemaTests(unittest.TestCase):
+    def test_css_com_cores_fonte_e_rodape(self):
+        css = tema.tema_css({"brand": "#0F62FE", "highlight": "#ff832b",
+                             "fonte": "IBM Plex Sans", "rodape": "IBM · Aula 1"})
+        self.assertIn("--brand: #0f62fe;", css)
+        self.assertIn('--font: "IBM Plex Sans"', css)
+        self.assertIn('--footer: "IBM · Aula 1";', css)
+        self.assertIn("--on-highlight: #1b1b1b;", css)  # laranja claro -> texto escuro
+
+    def test_injecao_de_css_e_rejeitada(self):
+        for ruim in ({"brand": "red;} body{display:none"}, {"fonte": 'x"; } *{'},
+                     {"cor_inventada": "#000000"}):
+            with self.assertRaises(tema.TemaError):
+                tema.tema_css(ruim)
+        css = tema.tema_css({"rodape": 'a"; } </style><script>x'})
+        self.assertNotIn("<", css)
+        self.assertNotIn("}; ", css)
+
+    def test_extrai_cores_e_fontes_do_pptx(self):
+        with tempfile.TemporaryDirectory() as temp:
+            arquivo = Path(temp) / "modelo.pptx"
+            with zipfile.ZipFile(arquivo, "w") as zf:
+                zf.writestr("ppt/theme/theme1.xml", THEME_XML)
+            dados = tema.extrair_pptx(arquivo)
+        self.assertEqual(dados["cores"]["accent1"], "#ff832b")
+        self.assertEqual(dados["fontes"]["titulos"], "IBM Plex Sans")
+
+    def test_pptx_com_entidades_xml_e_rejeitado(self):
+        with tempfile.TemporaryDirectory() as temp:
+            arquivo = Path(temp) / "mau.pptx"
+            with zipfile.ZipFile(arquivo, "w") as zf:
+                zf.writestr("ppt/theme/theme1.xml", '<!DOCTYPE x [<!ENTITY a "b">]><a/>')
+            with self.assertRaises(tema.TemaError):
+                tema.extrair_pptx(arquivo)
+
+    def test_build_aplica_tema_do_frontmatter(self):
+        with tempfile.TemporaryDirectory() as temp:
+            deck = Path(temp) / "d"
+            deck.mkdir()
+            (deck / "slides.md").write_text(
+                '---\ntitulo: T\nstyle: aula\ntema:\n  brand: "#006400"\n  rodape: FUNAI\n---\n\n'
+                "<!-- widget: cover -->\n\n# Oi\n", encoding="utf-8")
+            saida = Path(temp) / "o.html"
+            build(str(deck), output=str(saida))
+            html = saida.read_text(encoding="utf-8")
+            self.assertIn("--brand: #006400;", html)
+            self.assertIn('--footer: "FUNAI";', html)
+            (deck / "slides.md").write_text(
+                '---\nstyle: aula\ntema:\n  brand: "x;}"\n---\n\n# Oi\n', encoding="utf-8")
+            with self.assertRaises(BuildError):
+                build(str(deck), output=str(saida))
+
+
+class ImagensTests(unittest.TestCase):
+    def _resposta(self, licenca="CC BY-SA 4.0", mime="image/jpeg", largura=2000):
+        return json.dumps({"query": {"pages": {"1": {"index": 1, "imageinfo": [{
+            "mime": mime, "width": largura, "thumburl": "https://upload.wikimedia.org/x.jpg",
+            "extmetadata": {"LicenseShortName": {"value": licenca},
+                            "Artist": {"value": '<a href="x">Maria</a>'}}}]}}}}).encode()
+
+    def test_baixa_imagem_livre_com_credito(self):
+        def falso(url, timeout=20):
+            return self._resposta() if "api.php" in url else JPEG
+        with tempfile.TemporaryDirectory() as temp, patch.object(imagens, "_get", falso):
+            texto, avisos = imagens.resolver("![aldeia](commons:indigenous village)", Path(temp))
+            self.assertTrue((Path(temp) / "web-01.jpg").is_file())
+        self.assertIn("![aldeia](web-01.jpg)", texto)
+        self.assertIn("Maria · CC BY-SA 4.0 · Wikimedia Commons", texto)
+        self.assertEqual(avisos, [])
+
+    def test_licenca_restritiva_nao_e_usada(self):
+        with tempfile.TemporaryDirectory() as temp, \
+                patch.object(imagens, "_get", lambda url, timeout=20: self._resposta("All rights reserved")):
+            texto, avisos = imagens.resolver("![x](commons:algo)", Path(temp))
+        self.assertEqual(texto.strip(), "")
+        self.assertEqual(len(avisos), 1)
+
+    def test_arquivo_que_nao_e_imagem_e_descartado(self):
+        def falso(url, timeout=20):
+            return self._resposta() if "api.php" in url else b"<html>nao sou imagem</html>"
+        with tempfile.TemporaryDirectory() as temp, patch.object(imagens, "_get", falso):
+            self.assertIsNone(imagens.buscar("x", Path(temp), "web-01"))
+
+    def test_host_fora_da_lista_e_bloqueado(self):
+        for url in ("https://evil.example/x.jpg", "http://upload.wikimedia.org/x.jpg"):
+            with self.assertRaises(ValueError):
+                imagens._get(url)
+
+
+class GerarTests(unittest.TestCase):
+    def test_pipeline_com_ia_simulada(self):
+        import lousa
+        respostas = iter([
+            'tema:\n  brand: "#006400"\n  highlight: "#c8a415"\n  rodape: "FUNAI"\nobservacao: "verde institucional"',
+            "<!-- widget: cover -->\n\n# Povos indígenas\n\n---\n\n<!-- widget: cards -->\n\n## Direitos\n\n- **A** um\n- **B** dois",
+        ])
+        with tempfile.TemporaryDirectory() as temp, \
+                patch.object(lousa, "DECKS", Path(temp)), \
+                patch.object(lousa, "gerar", lambda *a, **k: next(respostas)), \
+                patch.object(lousa, "carregar_env"), \
+                patch.object(lousa, "carregar_config", lambda: {"estilo": "aula", "imagens_web": False}), \
+                patch.object(lousa, "build", lambda d: Path(d) / "x.html"):
+            logo = Path(temp) / "minha-logo.svg"
+            logo.write_text("<svg xmlns='http://www.w3.org/2000/svg'/>", encoding="utf-8")
+            with patch.object(sys, "argv", ["lousa.py", "gerar", "Aula para a FUNAI", "--nome", "funai",
+                                            "--logo", str(logo)]):
+                self.assertEqual(lousa.main(), 0)
+            texto = (Path(temp) / "funai" / "slides.md").read_text(encoding="utf-8")
+            self.assertIn("style: aula", texto)
+            self.assertIn("brand: '#006400'", texto)
+            self.assertIn("titulo: Povos indígenas", texto)
+            self.assertTrue((Path(temp) / "funai" / "assets" / "logo.svg").is_file())
+
+
+if __name__ == "__main__":
+    unittest.main()

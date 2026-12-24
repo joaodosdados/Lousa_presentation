@@ -21,6 +21,8 @@ import yaml
 from markdown.extensions import Extension
 from markdown.inlinepatterns import InlineProcessor
 
+from tema import TemaError, tema_css
+
 
 V2_DIR = Path(__file__).resolve().parent
 TEMPLATE_FILE = V2_DIR / "template.html"
@@ -413,6 +415,10 @@ def build(deck_value: str, style_override: Optional[str] = None,
 
     css_text = style["css_path"].read_text(encoding="utf-8")
     css_text = inline_css_assets(css_text, style["css_path"], style["dir"])
+    try:
+        css_text += "\n" + tema_css(meta.get("tema"))
+    except TemaError as exc:
+        raise BuildError(str(exc)) from exc
     template = TEMPLATE_FILE.read_text(encoding="utf-8")
     replacements = {
         "{{LANG}}": escape(str(meta.get("lang", "pt-BR")), quote=True),

@@ -7,9 +7,9 @@
 provedor: anthropic
 
 # Estilo visual dos slides (pasta em v2/styles/):
-#   minimal           neutro
-#   unifacimp-wyden   identidade UniFacimp Wyden (o do deck de exemplo)
-estilo: unifacimp-wyden
+#   aula              neutro; cores, fonte e rodapé vêm do `tema:` de cada deck
+#   minimal           simples, com 5 layouts
+estilo: aula
 
 # Cada provedor tem o seu modelo. Troque pelo que preferir; os nomes mudam com
 # o tempo, então confira a lista atual na documentação do provedor.
@@ -32,3 +32,8 @@ provedores:
 max_tokens: 16000
 timeout_segundos: 300
 # temperatura: 0.3            # opcional; alguns modelos recusam este campo
+
+# Buscar fotos livres (CC BY, CC BY-SA, CC0, domínio público) no Wikimedia
+# Commons para ilustrar os slides. A consulta em inglês é enviada ao Commons.
+# Desligue com `false` ou use --sem-imagens-web.
+imagens_web: true

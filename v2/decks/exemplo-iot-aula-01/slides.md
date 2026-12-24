@@ -1,7 +1,11 @@
 ---
 titulo: "Aplicações de Cloud, IoT e Indústria 4.0 — Aula 01"
 subtitulo: "Semana 1 · Conceitos fundamentais de IoT e arquiteturas"
-style: unifacimp-wyden
+style: aula
+tema:
+  brand: "#88005b"
+  highlight: "#ffa21c"
+  rodape: "ARA0058 — Cloud, IoT e Indústria 4.0"
 autor: "Prof. MSc. João Lucas Oliveira"
 instituicao: "Centro Universitário UniFacimp Wyden"
 data: "Semestre letivo"
