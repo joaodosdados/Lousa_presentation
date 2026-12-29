@@ -92,17 +92,18 @@ class ImagensIATests(unittest.TestCase):
             prompts.append(carga["prompt"])
             return RESPOSTA
 
-        respostas = iter([
+        lista = ([
             'tema:\n  brand: "#5a1f3d"\n  highlight: "#e8896b"\n'
             'direcao_arte: "editorial photography, burgundy and peach palette"\nobservacao: "x"',
             "<!-- widget: cover -->\n\n# Bolos\n\n---\n\n<!-- widget: media -->\n\n## Massa\n\n"
             "![massa](ia:cake batter in a bowl)",
         ])
+        respostas = iter(lista)
         config = {"estilo": "aula", "imagens_web": False,
                   "imagens_ia": {"ativo": False, "chave_env": "CHAVE_TESTE"}}
         with tempfile.TemporaryDirectory() as temp, \
                 patch.object(gerar, "AULAS", Path(temp)), \
-                patch.object(gerar, "completar", lambda *a, **k: next(respostas)), \
+                patch.object(gerar, "completar", lambda *a, **k: next(respostas, lista[-1])), \
                 patch.object(gerar, "carregar_env"), \
                 patch.object(gerar, "carregar_config", lambda: config), \
                 patch.object(gerar, "build", lambda d: Path(d) / "x.html"), \

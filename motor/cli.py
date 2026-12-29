@@ -13,6 +13,7 @@ from .check import find_chrome, verificar
 from .comum import RAIZ
 from .estilos import ESTILOS_INSTALADOS, import_mcp, install, listar
 from .gerar import gerar_deck
+from .padroes import auditar, resumo
 from .pdf import exportar
 
 DESCRICAO = """Lousa: gera slides de aula em HTML a partir de Markdown.
@@ -22,6 +23,7 @@ Comandos:
   gerar "Pedido da aula"   a IA define o tema, escreve o deck e gera o HTML
   build <deck>             Markdown -> HTML (sem IA)
   check <deck>             build + verificação visual no Chrome
+  padroes <deck>           audita o deck contra os padrões P1-P11 (sem IA, sem rede)
   pdf <deck>               build + PDF (um slide por página, com bookmarks)
   estilo ...               instala estilos de pasta, Git ou bundle MCP
 """
@@ -57,6 +59,16 @@ def cmd_check(args: argparse.Namespace) -> int:
 
 def cmd_pdf(args: argparse.Namespace) -> int:
     return exportar(args.deck, args.estilo, args.saida)
+
+
+def cmd_padroes(args: argparse.Namespace) -> int:
+    caminho = Path(args.deck) / "slides.md"
+    if not caminho.is_file():
+        print(f"erro: {caminho} não existe", file=sys.stderr)
+        return 1
+    violacoes = auditar(caminho)
+    print(resumo(violacoes) if violacoes else "✓ padrões P1-P11: conforme")
+    return 1 if any(x.gravidade == "erro" for x in violacoes) else 0
 
 
 def cmd_estilo(args: argparse.Namespace) -> int:
@@ -115,6 +127,10 @@ def _parser() -> argparse.ArgumentParser:
             p.add_argument("--saida", help=f"caminho do {'HTML' if nome == 'build' else 'PDF'} "
                                            f"(padrão: saida/<deck>.{'html' if nome == 'build' else 'pdf'})")
         p.set_defaults(func=func)
+
+    p = sub.add_parser("padroes", help="audita o deck contra os padrões P1-P11")
+    p.add_argument("deck", help="pasta do deck (contém slides.md)")
+    p.set_defaults(func=cmd_padroes)
 
     e = sub.add_parser("estilo", help="gerencia estilos instalados em estilos/_instalados/")
     esub = e.add_subparsers(dest="acao", required=True)

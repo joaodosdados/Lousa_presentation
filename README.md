@@ -5,7 +5,9 @@ Motor de slides para aulas. Você escreve (ou pede para uma IA escrever) um
 funciona offline e traz notas do professor.
 
 - **Markdown** guarda o conteúdo, sem conhecer a marca.
-- **Style packs** definem os layouts (`estilos/`): `aula` (16 widgets, sem marca) e `minimal`.
+- **Style packs** definem os layouts (`estilos/`): `editorial` (18 widgets, aparência de pôster:
+  títulos grandes, pouco texto, cards, passos numerados e diagramas em tela cheia), `aula`
+  (18 widgets, sem marca) e `minimal`.
 - **Tema por deck** define cores, fonte e rodapé, e a IA o infere do seu pedido
   ("aula para a IBM") ou de um modelo que você envie.
 - **Widgets** são layouts com nome (`cover`, `cards`, `stats`, `timeline`, `ficha`…), escolhidos
@@ -74,7 +76,17 @@ python3 lousa.py build aulas/<nome>
 python3 lousa.py check aulas/<nome>   # exige Chrome; detecta texto que estoura o slide
 python3 lousa.py pdf aulas/<nome>     # exige Chrome; PDF em saida/<nome>.pdf, 1 slide por página,
                                       # com bookmarks, idioma e fontes embutidas (use --saida p/ outro caminho)
+python3 lousa.py padroes aulas/<nome> # sem IA e sem rede; audita os padrões P1–P11 (docs/padroes-de-geracao.md, docs/didatica-de-slides.md)
+
 ```
+
+**Produzindo uma aula completa** (caso condutor, fontes `[S#]`, exemplos resolvidos, verificações,
+diagramas, conferência visual do PDF e armadilhas de layout): veja
+**[docs/fluxo-de-trabalho.md](docs/fluxo-de-trabalho.md)**. O deck de referência, com os diagramas
+gerados por script, está em [`exemplos/exemplo-iot-aula-01`](exemplos/exemplo-iot-aula-01/slides.md).
+
+Para marcar um slide cujo cenário é inventado, use a opção `origem="ficticio"` no comentário do
+widget: o estilo `aula` desenha a etiqueta **CASO FICTÍCIO** no canto do slide.
 
 Outras opções do `gerar`: `--nome`, `--titulo`, `--slides`, `--estilo`, `--provedor`,
 `--sem-imagens-web`, `--imagens-ia`, `--sem-revisao`, `--forcar` (sobrescreve um deck existente).
@@ -115,12 +127,18 @@ O que eu falo neste slide.
 - Slides são separados por uma linha `---`.
 - Imagens ficam em `assets/` ao lado do `slides.md` e são embutidas no HTML.
 - Ícones: `:tech[python]` e `:icon[material-symbols:database]` (baixados no build).
+- Ícones de cards e passos: `![](ilustra:sensor)` gera um SVG nas cores do tema (22 nomes, ver
+  `motor/ilustra.py`); `ilustra:capa-iot` é uma cena para capas escuras. Em listas de `cards` e
+  `flow`, escreva os itens **sem linha em branco** entre eles (`- ![](ilustra:x)`, `**Título**`
+  e a frase em linhas seguidas); `{: .hot}` na última linha destaca o item.
+- Blockquotes separados só por uma linha em branco viram blocos distintos (o build insere o
+  separador), e SVGs com texto recebem as fontes do tema.
 - Os widgets de cada estilo estão em `estilos/<estilo>/widgets.yaml`; veja
   `exemplos/exemplo-iot-aula-01` para um deck completo.
 
 ## Tema (cores, fonte, rodapé) por deck
 
-O estilo `aula` não tem marca: tudo vem do bloco `tema:` no início do `slides.md`.
+Os estilos `aula` e `editorial` não têm marca: tudo vem do bloco `tema:` no início do `slides.md`.
 Só `brand` e `highlight` são necessárias; o resto é derivado.
 
 ```yaml
@@ -195,6 +213,10 @@ motor/                   o código
   fontes.py                catálogo de fontes OFL embutidas no HTML
   pdf.py                   exporta o deck para PDF pelo Chrome
   imagens.py               fotos livres do Wikimedia Commons
+  marcas.py                logotipos (Iconify) e selo de texto quando não há logotipo
+  diagramas.py             `![alt](diagrama:tipo; descrição)` vira SVG validado
+  ilustra.py               ilustrações vetoriais em código: `![alt](ilustra:sensor)`
+  padroes.py               audita os padrões P1–P11 (comando `padroes`)
   imagens_ia.py            ilustrações geradas por IA (opcional)
   icones.py                ícones remotos :tech[...] e :icon[...]
   estilos.py               carrega e instala estilos (pasta, Git, MCP)
@@ -203,9 +225,9 @@ motor/                   o código
   revisar.py               a IA encurta os slides que estouram
   comum.py                 caminhos e erro compartilhados
   dados/                   template.html, icon-providers.yaml e fontes/ (woff2 + licenças)
-estilos/                 layouts: aula e minimal
-exemplos/                decks de exemplo: demo e exemplo-iot-aula-01
-docs/                    contrato de estilos MCP
+estilos/                 layouts: editorial, aula e minimal
+exemplos/                decks de exemplo: demo e exemplo-iot-aula-01 (com gerar_diagramas.py)
+docs/                    fluxo de trabalho, padrões, didática, como pedir e contrato de estilos MCP
 tests/                   testes
 aulas/                   suas aulas (criada pelo `gerar`; não vai para o Git)
 saida/                   HTMLs e PDFs gerados (não vai para o Git)

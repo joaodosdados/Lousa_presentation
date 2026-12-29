@@ -16,7 +16,7 @@ from pathlib import Path
 
 import yaml
 
-from . import imagens_ia, revisar
+from . import diagramas, imagens_ia, marcas, padroes, revisar
 from .build import BuildError, build
 from .check import find_chrome
 from .comum import AULAS, RAIZ
@@ -31,6 +31,7 @@ EXT_IMAGEM = {".jpg", ".jpeg", ".png", ".svg", ".webp"}
 EXT_TEXTO = {".css", ".md", ".txt", ".yaml", ".yml", ".json"}
 MAX_ARQUIVO = 5 * 1024 * 1024
 MAX_IMAGENS = 30
+RODADAS_PADROES = 2
 
 SYSTEM_TEMA = """Você é um diretor de arte. Com base no pedido do professor, defina a
 identidade visual do deck. Responda SOMENTE com YAML, sem explicação e sem cercas:
@@ -43,9 +44,12 @@ tema:
   fonte_mono: "Nome"        # opcional
   rodape: "texto curto"     # opcional, até 60 caracteres
 direcao_arte: "estilo das imagens"  # opcional, em inglês, uma frase
+instituicao: "nome da instituição ou organização para a qual o deck é feito"
 observacao: "uma frase dizendo em que você se baseou"
 
 Regras:
+- `instituicao`: o nome oficial da instituição do pedido (a logo dela vai na capa). Se o pedido
+  não citar nenhuma, infira a mais provável pelo contexto; só deixe vazio se for impossível.
 - Se o pedido citar uma organização (empresa, órgão, universidade), use a identidade
   visual pública dela como você a conhece. Se não tiver certeza, escolha cores
   coerentes com o assunto e diga isso em `observacao`.
@@ -73,14 +77,33 @@ Formato:
 - Use só os widgets listados abaixo, com a estrutura que cada um descreve.
 - Notas do professor, quando úteis, ficam em `<!-- notes -->...<!-- /notes -->`
   no fim do slide.
-- Português do Brasil, frases curtas, um assunto por slide.
+- Português do Brasil. Um assunto por slide, e o slide fecha um raciocínio sozinho: título-afirmação,
+  UMA evidência (diagrama, número, tabela ou 2 a 4 blocos curtos) e uma frase de apoio. Pouco texto
+  (25 a 60 palavras visíveis), hierarquia forte; o detalhe vai para as notas do professor.
+- Em listas de `cards` e `flow`, use itens compactos (sem linha em branco entre os itens):
+  `- ![](ilustra:sensor)` + linha `**Título**` + linha com uma frase. Ícones `ilustra:NOME`
+  (sensor, gateway, nuvem, servidor, fabrica, celular, escudo, grafico, atualizar, balanca, banco,
+  wifi, relogio, engrenagem, cadeado, alerta, camadas, container, pessoas, documento, sino, local).
+- Diagramas largos (`diag-*.svg`) vão em tela cheia (widget `visual`, quando o estilo o tiver), nunca em painel estreito.
 - Adapte tom, exemplos e vocabulário ao público e ao contexto do pedido.
 
 Imagens:
 {imagens}
 
+{padroes}
+
 Widgets disponíveis:
 {widgets}
+"""
+
+SYSTEM_CORRECAO = """Você revisa um deck de slides que não cumpre alguns padrões obrigatórios.
+Receba a lista de VIOLAÇÕES e o DECK inteiro. Devolva o deck COMPLETO corrigido, no mesmo formato
+(Markdown com `---` entre slides, `<!-- widget: ... -->` em cada slide), sem explicação e sem cercas.
+- Corrija todas as violações: acrescente diagramas, logotipos, fontes, texto de apoio, cenário real,
+  imagens ou o slide de Referências onde faltarem. Se o aviso for de texto demais, mova o detalhe para as notas.
+- Mantenha o que já está conforme: não remova slides, imagens, créditos nem notas.
+- Preserve a estrutura de cada widget.
+
 """
 
 
@@ -147,8 +170,8 @@ def _copiar_assets(pasta: Path, logo: str | None, imagens: str | None) -> tuple[
 
 
 def _definir_tema(pedido: str, referencia: str, config: dict,
-                  provedor: str | None) -> tuple[dict, str, str]:
-    """Agente de arte: devolve (tema validado, observação, direção de arte).
+                  provedor: str | None) -> tuple[dict, str, str, str]:
+    """Agente de arte: devolve (tema validado, observação, direção de arte, instituição).
 
     Em falha, tema vazio e o motivo na observação.
     """
@@ -161,28 +184,53 @@ def _definir_tema(pedido: str, referencia: str, config: dict,
         dados = yaml.safe_load(bruto) or {}
         tema = validar(dados.get("tema") or {})
         return (tema, str(dados.get("observacao", "")),
-                imagens_ia.limpar(dados.get("direcao_arte", ""), imagens_ia.MAX_DIRECAO))
+                imagens_ia.limpar(dados.get("direcao_arte", ""), imagens_ia.MAX_DIRECAO),
+                str(dados.get("instituicao") or "").strip()[:60])
     except (yaml.YAMLError, AttributeError, TemaError) as exc:
-        return {}, f"o tema sugerido pela IA foi descartado ({exc}); usando as cores padrão", ""
+        return {}, f"o tema sugerido pela IA foi descartado ({exc}); usando as cores padrão", "", ""
 
 
 def _instrucoes_de_imagem(nome_logo: str | None, imagens_locais: list[str], web: bool,
                           ia: str | None = None) -> str:
     linhas = []
     if nome_logo:
-        linhas.append(f"- Existe a logo `{nome_logo}`: use `![logo]({nome_logo}){{: .logo}}` no slide de capa.")
+        linhas.append(f"- Existe a logo da instituição `{nome_logo}`: o slide 1 (capa) DEVE usar "
+                      f"`![logo]({nome_logo}){{: .logo}}`.")
+    linhas.append("- Logotipo de tecnologia, produto, patente ou organização citada: em linha própria "
+                  "`![logo NOME](logo:NOME)`; o sistema busca o logotipo (ou cria um selo).")
+    linhas.append("- Diagrama ou fluxograma: em linha própria `![o que mostra](diagrama:tipo; elementos "
+                  "e relações)`; o sistema desenha o SVG.")
     if imagens_locais:
         linhas.append("- Imagens do professor em assets (use pelo nome, onde fizerem sentido): "
                       + ", ".join(imagens_locais))
     if web:
         linhas.append("- Para ilustrar com foto real, escreva em uma linha própria "
                       "`![descrição](commons:consulta curta em inglês)`; o sistema busca no Wikimedia "
-                      "Commons e cria o crédito. Use poucas, só quando a foto ajuda.")
+                      "Commons e cria o crédito.")
     if ia:
         linhas.append(ia)
-    if not linhas:
-        linhas.append("- Não existem imagens: não use imagens e prefira widgets que não dependem de foto.")
     return "\n".join(linhas)
+
+
+def _nota(violacoes: list[padroes.Violacao]) -> int:
+    return sum(10 if v.gravidade == "erro" else 1 for v in violacoes)
+
+
+def _conformar(corpo: str, system: str, config: dict, widget_padrao: str,
+               provedor: str | None) -> str:
+    """Audita os padrões P1-P7 e pede à IA o deck corrigido; só aceita se a nota melhorar."""
+    for _ in range(RODADAS_PADROES):
+        violacoes = padroes.auditar(corpo, widget_padrao)
+        if not violacoes:
+            break
+        print(f"    {len(violacoes)} pendências nos padrões; pedindo correção…")
+        novo = _sem_frontmatter(_limpar_resposta(completar(
+            f"VIOLAÇÕES:\n{padroes.resumo(violacoes)}\n\nDECK:\n{corpo}\n",
+            SYSTEM_CORRECAO + system, config, provedor=provedor)))
+        if not novo or _nota(padroes.auditar(novo, widget_padrao)) >= _nota(violacoes):
+            break
+        corpo = novo
+    return corpo
 
 
 def gerar_deck(args: argparse.Namespace) -> int:
@@ -209,21 +257,36 @@ def gerar_deck(args: argparse.Namespace) -> int:
         nome_logo, imagens_locais = _copiar_assets(pasta, args.logo, args.imagens)
 
         print(f"1/2 Definindo o tema visual com {provedor}…")
-        tema, observacao, direcao = _definir_tema(args.pedido, referencia, config, args.provedor)
+        tema, observacao, direcao, instituicao = _definir_tema(args.pedido, referencia, config, args.provedor)
         print(f"    tema: {tema or 'padrão'}" + (f"\n    {observacao}" if observacao else ""))
         if ia and direcao:
             print(f"    direção de arte das imagens: {direcao}")
 
+        avisos: list[str] = []
+        if not nome_logo and instituicao:  # P1: sem logo informada, infere a da instituição
+            try:
+                nome_logo, real = marcas.obter(instituicao, pasta / "assets", "logo.svg",
+                                               tema.get("brand", "#88005b"))
+                print(f"    logo de {instituicao}: " + ("encontrada" if real else "selo com o nome"))
+                if not real:
+                    avisos.append(f"logo de `{instituicao}` não encontrada: usei um selo com o nome; "
+                                  "passe a logo oficial com --logo")
+            except ValueError as exc:
+                avisos.append(str(exc))
+
         widgets = "\n".join(f"- {n}: {w.get('descricao', '')}" for n, w in estilo["widgets"].items())
         system = SYSTEM_SLIDES.format(
-            widgets=widgets,
+            widgets=widgets, padroes=padroes.texto_do_prompt(),
             imagens=_instrucoes_de_imagem(nome_logo, imagens_locais, web,
                                           imagens_ia.instrucao(config) if ia else None))
         print("2/2 Escrevendo os slides… (pode levar alguns minutos)")
         corpo = _sem_frontmatter(_limpar_resposta(completar(
             f"{args.pedido}\n\n" + (f"Número aproximado de slides: {args.slides}\n" if args.slides else
-                                    "Se o pedido não disser quantos slides, use cerca de 20.\n"),
+                                    "Se o pedido não disser quantos slides, escolha pela duração: cerca de 1 "
+                                    "slide a cada 2,5 minutos (aula de 105 min ≈ 40 slides). Sem duração, use cerca de 20.\n"),
             system, config, provedor=args.provedor)))
+        if corpo:
+            corpo = _conformar(corpo, system, config, estilo["default_widget"], args.provedor)
     except (LLMError, TemaError) as exc:
         print(f"erro: {exc}", file=sys.stderr)
         return 1
@@ -231,9 +294,13 @@ def gerar_deck(args: argparse.Namespace) -> int:
         print("erro: o modelo devolveu uma resposta vazia", file=sys.stderr)
         return 1
 
-    avisos: list[str] = []
+    assets = pasta / "assets"
     if web:
-        corpo, avisos = resolver_imagens(corpo, pasta / "assets")
+        corpo, avisos_web = resolver_imagens(corpo, assets)
+        avisos += avisos_web
+    corpo, avisos_marcas = marcas.resolver(corpo, assets, (tema or {}).get("brand") or "#1f4e79")
+    corpo, avisos_diag = diagramas.resolver(corpo, assets, config, tema, args.provedor)
+    avisos += avisos_marcas + avisos_diag
     if ia:
         print("Gerando imagens por IA (cada imagem é cobrada pelo provedor)…")
         corpo, avisos_ia = imagens_ia.resolver(corpo, pasta / "assets", config, direcao)
@@ -250,6 +317,10 @@ def gerar_deck(args: argparse.Namespace) -> int:
     print(f"✓ Markdown salvo em {pasta / 'slides.md'}")
     for aviso in avisos:
         print(f"! {aviso}", file=sys.stderr)
+    pendencias = padroes.auditar(pasta / "slides.md", estilo["default_widget"])
+    if pendencias:
+        print("Padrões P1-P7 ainda pendentes (veja docs/padroes-de-geracao.md):", file=sys.stderr)
+        print(padroes.resumo(pendencias), file=sys.stderr)
     try:
         saida = build(str(pasta))
     except BuildError as exc:

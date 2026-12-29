@@ -86,8 +86,8 @@ def completar(prompt: str, system: str = "", config: Optional[dict] = None,
     modelo = modelo or cfg.get("modelo")
     if not modelo:
         raise LLMError(f"defina `modelo` para `{provedor}` em lousa.yaml")
-    timeout = int(config.get("timeout_segundos", 300))
-    max_tokens = int(config.get("max_tokens", 16000))
+    timeout = int(config.get("timeout_segundos", 600))
+    max_tokens = int(config.get("max_tokens", 32000))
     temperatura = config.get("temperatura")
 
     if provedor == "anthropic":

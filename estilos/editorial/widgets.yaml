@@ -1,0 +1,37 @@
+widgets:
+  default:
+    descricao: Título + lista, tabela ou parágrafo (use só quando nenhum outro molde servir). Tabela vira comparativo com cabeçalho na cor da marca
+  cover:
+    descricao: 'Capa em pôster — logo; `![](ilustra:capa-iot)` (ou foto, com fit=cover) à direita; `####` kicker, `#` título curto, `###` subtítulo; o último ul vira a faixa de 3 números ("**105 min** duração")'
+  hero:
+    descricao: Foto em tela cheia com tratamento duotone + afirmação gigante (primeira imagem é o fundo) — gancho, transição, intervalo
+  chapter:
+    descricao: Abertura de bloco — número gigante (n=1), kicker em h4, título e imagem lateral opcional
+  visual:
+    descricao: Título-afirmação + UMA imagem/diagrama que preenche a tela (fit=cover opcional)
+  media:
+    descricao: Foto de meia tela com duotone (side=left|right, fit=contain) + texto grande
+  explica:
+    descricao: 'Molde de conceito — diagrama ou ilustração à esquerda num painel (side=right inverte); à direita 1 parágrafo curto (até 30 palavras) e até 2 blocos curtos `> **Definição**` + frase, com `{: .def}`, `{: .ex}`, `{: .atencao}`, `{: .erro}` ou `{: .ponte}` na última linha. Máximo de 70 palavras por slide'
+  blocos:
+    descricao: 'Título + parágrafo curto + 2 a 4 blocos lado a lado (cols=2..4); cada bloco é `> **Rótulo**` + frase curta, com `{: .def|.ex|.atencao|.erro|.ponte}` na última linha'
+  cards:
+    descricao: 'Grade de cards (cols=2..5); cada li = `![](ilustra:nome)` + `**Título**` + frase curta; `li {: .hot}` destaca o card em cor escura'
+  stats:
+    descricao: Números gigantes em colunas (cols=2..4) — lista de "**600 mil** dispositivos"; blockquote final vira a faixa de conclusão
+  flow:
+    descricao: Passos encadeados com setas (ol, cols=3..5), com número, título e uma linha; blockquote final vira a faixa escura de resultado (exemplo resolvido)
+  compare:
+    descricao: Dois painéis lado a lado (dois ### seguidos de lista)
+  activity:
+    descricao: Passos grandes (ol) à esquerda + painel de entrega escuro (blockquote) à direita
+  ficha:
+    descricao: 'Prática ou procedimento — kicker; título h2; 1º ul = faixa de 3 números ("**14 min** tempo"); "### Níveis" + ul; "### Entrega" + ol; blockquote opcional = aviso'
+  pergunta:
+    descricao: 'Pergunta de verificação ou quiz — h2 com a pergunta; ul de 2 a 4 alternativas "**A)** texto" em blocos 2×2; resposta só nas notas'
+  agenda:
+    descricao: Linhas largas com horário (ol, "**19:15** título")
+  quote:
+    descricao: Frase de impacto em tela cheia (blockquote; última linha = autoria)
+  code:
+    descricao: Bloco de código escuro que preenche a área

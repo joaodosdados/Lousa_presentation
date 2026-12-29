@@ -22,7 +22,7 @@ widgets:
   compare:
     descricao: Dois painéis lado a lado (dois ### seguidos de lista)
   activity:
-    descricao: Passos grandes (ol) à esquerda + painel escuro de entrega (blockquote) à direita
+    descricao: Passos grandes (ol) à esquerda + painel de entrega escuro (blockquote) à direita
   quote:
     descricao: Frase de impacto em tela cheia (blockquote; última linha = autoria)
   agenda:
@@ -31,3 +31,7 @@ widgets:
     descricao: 'Ficha (receita, exercício, procedimento) — kicker="RECEITA 023"; título h2; 1º ul = faixa de 3 números ("**180 °C** temperatura"); "### Materiais" + ul; "### Passo a passo" + ol; blockquote opcional = aviso'
   code:
     descricao: Bloco de código escuro que preenche a área
+  explica:
+    descricao: 'Slide que ensina sozinho — 1ª imagem/diagrama à esquerda (side=right inverte); à direita um parágrafo de explicação e blocos coloridos: `> **Definição**` + texto, com `{: .def}` (azul), `{: .ex}` (verde, exemplo com números), `{: .atencao}` (amarelo), `{: .erro}` (rosa, erro comum) ou `{: .ponte}` (lilás, liga ao próximo slide) na última linha do bloco. Use 2 a 4 blocos'
+  blocos:
+    descricao: 'Título-afirmação + parágrafo de abertura + 2 a 4 blocos coloridos lado a lado (cols=2..4); cada bloco é um blockquote `> **Rótulo**` + texto (aceita lista), com `{: .def|.ex|.atencao|.erro|.ponte}` na última linha para escolher a cor'

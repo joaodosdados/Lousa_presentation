@@ -1,0 +1,6 @@
+schema: 1
+id: editorial
+name: Editorial (papel creme, tipografia forte, ilustração em código)
+css: theme.css
+widgets: widgets.yaml
+default_widget: default

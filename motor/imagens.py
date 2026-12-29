@@ -20,6 +20,7 @@ from typing import Optional
 
 API = "https://commons.wikimedia.org/w/api.php"
 HOST_DOWNLOAD = "upload.wikimedia.org"
+HOST_MINIATURAS = "thumb.wikimedia.org"
 USER_AGENT = "Lousa-slides/1.0 (https://github.com/joaodosdados/Lousa_presentation)"
 MAX_BYTES = 6 * 1024 * 1024
 LICENCAS_OK = re.compile(r"^(CC BY(-SA)?( \d\.\d)?|CC0.*|Public domain|PD.*)$", re.IGNORECASE)
@@ -28,7 +29,7 @@ MARCADOR = re.compile(r"^[ \t]*!\[([^\]]*)\]\(commons:([^)\n]+)\)[ \t]*$", re.MU
 
 def _get(url: str, timeout: int = 20) -> bytes:
     partes = urllib.parse.urlparse(url)
-    if partes.scheme != "https" or partes.hostname not in ("commons.wikimedia.org", HOST_DOWNLOAD):
+    if partes.scheme != "https" or partes.hostname not in ("commons.wikimedia.org", HOST_DOWNLOAD, HOST_MINIATURAS):
         raise ValueError("endereço fora da lista permitida")
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=timeout) as resp:

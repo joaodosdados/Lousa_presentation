@@ -12,6 +12,7 @@ from typing import Optional
 import markdown
 import yaml
 
+from . import fontes, ilustra
 from .comum import DADOS, SAFE_NAME_RE, SAIDA, BuildError, dentro_de
 from .estilos import load_style, resolve_style
 from .icones import (ICON_TOKEN_RE, RemoteIconResolver, RemoteIconsExtension,
@@ -63,13 +64,37 @@ def _resolve_asset(reference: str, roots: list[Path]) -> Path:
     raise BuildError(f"asset não encontrado: {reference}")
 
 
-def inline_html_images(html: str, asset_roots: list[Path]) -> str:
+SVG_ABRE_RE = re.compile(r"<svg\b[^>]*>", re.IGNORECASE)
+
+
+def _svg_com_fontes(path: Path, tema: Optional[dict]) -> Optional[str]:
+    """data URI de um SVG com texto, levando as fontes do tema dentro dele.
+
+    SVG usado em <img> não enxerga as fontes da página; sem isto o texto dos diagramas
+    cairia em Helvetica. Devolve None quando não há o que embutir."""
+    if path.suffix.lower() != ".svg" or not tema:
+        return None
+    texto = path.read_text(encoding="utf-8")
+    nomes = dict.fromkeys(fontes.canonico(str(tema[k])) for k in ("fonte", "fonte_titulo") if k in tema)
+    faces = "".join(fontes.font_face(n) for n in nomes if n)
+    abertura = SVG_ABRE_RE.search(texto)
+    if "<text" not in texto or not faces or not abertura:
+        return None
+    texto = texto[:abertura.end()] + f"<style>{faces}</style>" + texto[abertura.end():]
+    return "data:image/svg+xml;base64," + base64.b64encode(texto.encode("utf-8")).decode("ascii")
+
+
+def inline_html_images(html: str, asset_roots: list[Path], tema: Optional[dict] = None) -> str:
     def replace(match: re.Match) -> str:
         reference = match.group(2)
         if reference.startswith("data:"):
             return match.group(0)
+        if reference.startswith("ilustra:"):
+            svg = ilustra.gerar(reference.split(":", 1)[1].strip(), tema)
+            encoded = base64.b64encode(svg.encode("utf-8")).decode("ascii")
+            return f"{match.group(1)}data:image/svg+xml;base64,{encoded}{match.group(3)}"
         path = _resolve_asset(reference, asset_roots)
-        return f"{match.group(1)}{_data_uri(path)}{match.group(3)}"
+        return f"{match.group(1)}{_svg_com_fontes(path, tema) or _data_uri(path)}{match.group(3)}"
 
     return HTML_IMAGE_RE.sub(replace, html)
 
@@ -85,6 +110,26 @@ def inline_css_assets(css: str, css_path: Path, style_dir: Path) -> str:
     return CSS_URL_RE.sub(replace, css)
 
 
+def separar_citacoes(texto: str) -> str:
+    """Python-Markdown funde blockquotes separados só por linha em branco; os decks esperam
+    blocos distintos (`> ...` + linha em branco + `> ...`). Um comentário HTML entre eles os separa."""
+    saida: list[str] = []
+    em_codigo = em_citacao = apos_branco = False
+    for linha in texto.split("\n"):
+        if linha.lstrip().startswith(("```", "~~~")):
+            em_codigo = not em_codigo
+        eh_citacao = not em_codigo and re.match(r" {0,3}>", linha) is not None
+        if eh_citacao:
+            if apos_branco and em_citacao:
+                saida.extend(["<!-- -->", ""])
+            em_citacao = True
+        elif linha.strip() and apos_branco:
+            em_citacao = False
+        apos_branco = not linha.strip()
+        saida.append(linha)
+    return "\n".join(saida)
+
+
 def parse_widget(block: str, default_widget: str) -> tuple[str, dict, str]:
     match = WIDGET_RE.match(block)
     if not match:
@@ -98,7 +143,7 @@ def parse_widget(block: str, default_widget: str) -> tuple[str, dict, str]:
 
 
 def render_slide(block: str, style: dict, deck_assets: Path, number: int,
-                 icon_resolver: RemoteIconResolver) -> str:
+                 icon_resolver: RemoteIconResolver, tema: Optional[dict] = None) -> str:
     widget, options, content = parse_widget(block, style["default_widget"])
     if widget not in style["widgets"]:
         known = ", ".join(style["widgets"].keys())
@@ -109,7 +154,7 @@ def render_slide(block: str, style: dict, deck_assets: Path, number: int,
     content = NOTES_RE.sub("", content).strip()
     try:
         body = markdown.markdown(
-            content,
+            separar_citacoes(content),
             extensions=[
                 "tables", "fenced_code", "attr_list", "sane_lists",
                 RemoteIconsExtension(icon_resolver),
@@ -128,7 +173,7 @@ def render_slide(block: str, style: dict, deck_assets: Path, number: int,
         part if index % 2 else re.sub(ICON_TOKEN_RE, _replace_icon, part)
         for index, part in enumerate(parts)
     )
-    body = inline_html_images(body, [deck_assets, style["dir"] / "assets"])
+    body = inline_html_images(body, [deck_assets, style["dir"] / "assets"], tema)
 
     attrs = {
         "class": "slide",
@@ -163,7 +208,7 @@ def build(deck_value: str, style_override: Optional[str] = None,
         raise BuildError("o deck não contém slides")
 
     assets_dir = deck_dir / "assets"
-    slides = [render_slide(block, style, assets_dir, index, icon_resolver)
+    slides = [render_slide(block, style, assets_dir, index, icon_resolver, meta.get("tema"))
               for index, block in enumerate(blocks, 1)]
 
     css_text = style["css_path"].read_text(encoding="utf-8")

@@ -29,8 +29,8 @@ provedores:
     base_url: http://127.0.0.1:11434
 
 # Um deck de ~30 slides precisa de bastante saída.
-max_tokens: 16000
-timeout_segundos: 300
+max_tokens: 32000
+timeout_segundos: 600
 # temperatura: 0.3            # opcional; alguns modelos recusam este campo
 
 # Buscar fotos livres (CC BY, CC BY-SA, CC0, domínio público) no Wikimedia

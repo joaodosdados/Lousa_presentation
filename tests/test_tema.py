@@ -6,7 +6,7 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from motor import imagens, tema
 from motor.build import build
@@ -147,17 +147,25 @@ class ImagensTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 imagens._get(url)
 
+    def test_miniaturas_do_commons_sao_permitidas(self):
+        resposta = MagicMock()
+        resposta.read.return_value = b"x"
+        resposta.__enter__.return_value = resposta
+        with patch("urllib.request.urlopen", return_value=resposta):
+            self.assertEqual(imagens._get("https://thumb.wikimedia.org/a/b/320px-x.jpg"), b"x")
+
 
 class GerarTests(unittest.TestCase):
     def test_pipeline_com_ia_simulada(self):
         from motor import cli, gerar
-        respostas = iter([
+        lista = ([
             'tema:\n  brand: "#006400"\n  highlight: "#c8a415"\n  rodape: "FUNAI"\nobservacao: "verde institucional"',
             "<!-- widget: cover -->\n\n# Povos indígenas\n\n---\n\n<!-- widget: cards -->\n\n## Direitos\n\n- **A** um\n- **B** dois",
         ])
+        respostas = iter(lista)
         with tempfile.TemporaryDirectory() as temp, \
                 patch.object(gerar, "AULAS", Path(temp)), \
-                patch.object(gerar, "completar", lambda *a, **k: next(respostas)), \
+                patch.object(gerar, "completar", lambda *a, **k: next(respostas, lista[-1])), \
                 patch.object(gerar, "carregar_env"), \
                 patch.object(gerar, "carregar_config", lambda: {"estilo": "aula", "imagens_web": False}), \
                 patch.object(gerar, "build", lambda d: Path(d) / "x.html"):
