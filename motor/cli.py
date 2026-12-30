@@ -83,6 +83,7 @@ def cmd_novo(args: argparse.Namespace) -> int:
     (pasta / "slides.md").write_text(esqueleto(resposta, _professor(carregar_config())), encoding="utf-8")
     print(f"✓ Esqueleto criado em {pasta}/slides.md")
     print(f"  Preencha os trechos entre [colchetes] vendo ao vivo:  python3 lousa.py servir {pasta}")
+    print("  O `padroes` ainda vai cobrar logo, imagens, diagramas e fontes [S#]: são materiais seus.")
     return 0
 
 

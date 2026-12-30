@@ -143,7 +143,7 @@ Dados reais levam [S#] e entram na tabela de referências.
 
 ## [Afirmação completa do primeiro bloco, com pelo menos 6 palavras]
 
-[Uma frase de abertura. Fórmulas entram em LaTeX: $E = mc^2$ ou, em destaque, $$x = \\frac{{-b \\pm \\sqrt{{b^2-4ac}}}}{{2a}}$$.]
+[Uma frase de abertura. Fórmulas entram em LaTeX, por exemplo $E = mc^2$.]
 
 > **Definição**
 >
@@ -194,9 +194,17 @@ Gabarito: [letra]. Explique por que cada alternativa errada é tentadora (o moti
 3. **Nível 3 · autônomo**
    [Tarefa aberta, com justificativa.]
 
+> **Pré-requisitos**
+>
+> Slides [números dos slides onde cada coisa foi ensinada].
+>
 > **Dados**
 >
 > [Os números que a equipe usa.]
+>
+> **Critérios**
+>
+> [Pontos de cada nível, somando 10.]
 >
 > **Entrega**
 >
