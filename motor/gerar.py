@@ -85,10 +85,14 @@ Formato:
   (sensor, gateway, nuvem, servidor, fabrica, celular, escudo, grafico, atualizar, balanca, banco,
   wifi, relogio, engrenagem, cadeado, alerta, camadas, container, pessoas, documento, sino, local).
 - Diagramas largos (`diag-*.svg`) vão em tela cheia (widget `visual`, quando o estilo o tiver), nunca em painel estreito.
-- Matemática em LaTeX: fórmulas no texto entre cifrões simples e em destaque entre cifrões duplos
-  (`$E = mc^2$`, `$$x = \\frac{{-b \\pm \\sqrt{{b^2-4ac}}}}{{2a}}$$`); frase em latim a compor em
-  itálico: `:latim[Per aspera ad astra]`. Nunca escreva fórmula em texto puro com `^` ou `_`.
-  Dinheiro (R$ 5, US$ 5) fica como texto, sem LaTeX.
+- Matemática em LaTeX, SEM o pedido precisar dizer: se o assunto tiver fórmula, equação, cálculo
+  (potência, raiz, fração, índice, somatório, integral, matriz, probabilidade), notação científica,
+  unidade com expoente (m/s², 10⁶), fórmula química (H₂O) ou expressão/citação em latim, escreva em
+  LaTeX: fórmulas no texto entre cifrões simples e em destaque entre cifrões duplos
+  (`$E = mc^2$`, `$$x = \\frac{{-b \\pm \\sqrt{{b^2-4ac}}}}{{2a}}$$`, `$\\mathrm{{H_2O}}$`,
+  `$3\\times10^8\\ \\mathrm{{m/s}}$`); frase em latim a compor em itálico: `:latim[Per aspera ad astra]`.
+  Nunca escreva `x^2`, `H_2O` ou `1e6` em texto puro. Dinheiro (R$ 5, US$ 5) fica como texto.
+  Exemplos resolvidos de cálculo levam cada passo em LaTeX.
 - Adapte tom, exemplos e vocabulário ao público e ao contexto do pedido.
 
 Imagens:
