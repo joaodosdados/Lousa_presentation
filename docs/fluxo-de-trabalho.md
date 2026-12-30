@@ -9,15 +9,18 @@ referência do projeto. Siga a ordem; cada etapa tem um comando que prova que el
 ```mermaid
 flowchart TD
     A["instalar<br/>cria .env e lousa.yaml"] --> B["Configurar<br/>chave no .env · provedor, modelo e professor no lousa.yaml"]
-    B --> C{Como produzir<br/>a aula?}
+    B --> DR["doutor<br/>confere Python, Chrome, chave e rede"]
+    DR --> C{Como produzir<br/>a aula?}
 
-    C -->|Com IA| G1["gerar 'pedido'<br/>agente de arte define o tema"]
+    C -->|Com IA| N["novo<br/>5 perguntas montam o pedido"]
+    N --> G1["gerar<br/>agente de arte define o tema"]
     G1 --> G2["agente autor escreve<br/>aulas/nome/slides.md"]
     G2 --> G3["resolve imagens<br/>Commons · marcas · ilustra · diagramas"]
     G3 --> G4["padroes P1–P11<br/>com rodadas de correção"]
     G4 --> D
 
-    C -->|À mão| M1["copiar exemplo e editar<br/>aulas/unidade/aula/slides.md"]
+    C -->|À mão| M0["novo --sem-ia<br/>cria o esqueleto do slides.md"]
+    M0 --> M1["editar o slides.md<br/>com fórmulas em LaTeX<br/>servir mostra ao vivo"]
     M1 --> D
 
     D["padroes<br/>audita sem IA e sem rede"] --> E["build<br/>gera o HTML em saida/"]
@@ -30,6 +33,8 @@ flowchart TD
 
 Cada caixa tem um comando que prova que a etapa terminou (seção 3). Se a conferência visual
 achar algo, volte a `padroes`: o ciclo é editar → `padroes` → `build` → `check` → `pdf`.
+Enquanto edita, deixe `python3 lousa.py servir aulas/<nome>` aberto: o navegador recarrega a cada
+vez que você salva o `slides.md`.
 
 ## 1. Estrutura de uma boa aula
 
@@ -65,6 +70,9 @@ Antes, em `lousa.yaml`, escreva o seu nome em `professor:`: ele vai para a capa 
 `autor` do `slides.md` gerado por IA. (Em decks escritos à mão, ponha o nome no slide de capa.)
 
 ```bash
+python3 lousa.py doutor                 # confere o ambiente (Python, Chrome, chave, lousa.yaml, rede)
+python3 lousa.py novo                   # 5 perguntas -> pedido -> gerar (ou --sem-ia: só o esqueleto)
+python3 lousa.py servir  aulas/<nome>   # pré-visualização ao vivo em http://127.0.0.1:8765/
 python3 lousa.py padroes aulas/<nome>   # audita P1–P11; sem IA e sem rede
 python3 lousa.py build   aulas/<nome>   # gera o HTML
 python3 lousa.py check   aulas/<nome>   # abre no Chrome e acusa slide que estoura a altura
@@ -97,7 +105,15 @@ EOF
 
 Para diagramas SVG isolados: `rsvg-convert -w 1000 assets/diag-x.svg -o /tmp/qa/x.png`.
 
-## 5. Diagramas próprios
+## 5. Fórmulas e latim
+
+Use LaTeX para toda matemática e para frases em latim: `$...$` no texto, `$$...$$` em destaque,
+`:latim[Per aspera ad astra]` para citação em itálico. Nada de `x^2` ou `H_2O` em texto puro.
+Dinheiro (`R$ 5`, `US$ 5`) continua texto. A sintaxe completa está no README e o deck
+[`exemplos/exemplo-formulas`](../exemplos/exemplo-formulas/slides.md) mostra equação, matriz, soma,
+integral e latim. Fórmulas dentro de crases ou de cercas de código não são compostas.
+
+## 6. Diagramas próprios
 
 Diagramas desenhados à mão ficam melhores que figuras copiadas e não têm problema de direitos.
 O exemplo traz o gerador:
@@ -115,7 +131,7 @@ Regras que evitaram retrabalho:
   mude de lugar.
 - Nunca copie diagrama protegido; redesenhe a ideia e cite a fonte.
 
-## 6. Armadilhas de layout (CSS) que apareceram
+## 7. Armadilhas de layout (CSS) que apareceram
 
 - **Especificidade.** Uma regra como `[data-cols="5"] > ol > li { min-height: 520px }` vence
   uma regra mais genérica escrita depois. Para sobrescrever, repita o mesmo seletor.
@@ -123,12 +139,14 @@ Regras que evitaram retrabalho:
   (`density=big`) ou use poucas colunas.
 - **`blocos` sem parágrafo de abertura** bagunça as linhas da grade: sempre escreva uma frase
   entre o título e os blocos.
+- **`blocos` sem `kicker`** joga os blocos para cima do título: sempre escreva `kicker="..."`
+  (e `cols=N` igual ao número de blocos).
 - **`flow`** precisa de margem entre o parágrafo de abertura e os selos numerados.
 - **Palavras compridas** (`hipervolumétricos`) estouram cartões estreitos; reduza a fonte.
 - **Créditos de fonte** longos quebram em 3 linhas: encurte o texto.
 - **Verificação (A–D)** no widget `default` com kicker `Verificação` vira 4 cartões 2 × 2.
 
-## 7. Fontes, imagens e rede
+## 8. Fontes, imagens e rede
 
 - Pesquise cada número em fonte primária e anote o limite dela (o que ela **não** prova).
 - Fotos livres vêm do Wikimedia Commons com crédito. O motor só fala com
@@ -138,9 +156,10 @@ Regras que evitaram retrabalho:
   O selo **não** é o logotipo oficial.
 - Links que respondem 403 ao robô (como alguns da ISO) devem ser avisados nas notas.
 
-## 8. Replicar para outra aula
+## 9. Replicar para outra aula
 
-1. Copie `exemplos/exemplo-iot-aula-01` para `aulas/<unidade>/<aula>` e troque o conteúdo.
+1. Rode `python3 lousa.py novo --sem-ia` para o esqueleto, ou copie `exemplos/exemplo-iot-aula-01`
+   para `aulas/<unidade>/<aula>` e troque o conteúdo.
 2. Mantenha o front matter (`style: aula`, cores e rodapé) ou ajuste em `tema:`.
 3. Defina o caso condutor e escreva a pergunta de abertura antes dos slides técnicos.
 4. Rode a sequência da seção 3 e confira o PDF pela seção 4.

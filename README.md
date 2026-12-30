@@ -29,6 +29,7 @@ python3 -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\ac
 pip install -r requirements.txt
 
 python3 lousa.py instalar        # cria .env e lousa.yaml a partir dos exemplos
+python3 lousa.py doutor          # confere Python, Chrome, chave, lousa.yaml e rede; diz o que falta
 ```
 
 Teste sem IA e sem chave, com o deck de demonstração:
@@ -44,7 +45,11 @@ python3 lousa.py build exemplos/demo
    (para Ollama não precisa de chave).
 2. Em `lousa.yaml`, escolha `provedor` e `modelo` e escreva o seu nome em `professor:`
    (a IA o coloca na capa e ele vai para o campo `autor` do `slides.md`; vazio = sem nome).
-3. Descreva a aula em linguagem natural. **O visual vem do pedido**: cite a
+3. **Não sabe como pedir?** Rode `python3 lousa.py novo`: ele faz 5 perguntas (tema, público,
+   duração, caso condutor e objetivo) e monta o pedido já com a estrutura de uma boa aula
+   (pergunta de abertura, verificação, atividade, referências). Com `--sem-ia`, só cria o
+   esqueleto do `slides.md` para você preencher à mão; com `--mostrar-pedido`, só mostra o pedido.
+4. Ou descreva a aula em linguagem natural. **O visual vem do pedido**: cite a
    organização, o público e o tom, e a IA define cores, fonte e rodapé.
    Veja **[como pedir (modelo e exemplos)](docs/como-pedir.md)**.
 
@@ -73,6 +78,7 @@ do `slides.md` e rodar `build` de novo.
 O deck fica em `aulas/<nome>/slides.md` e o HTML em `saida/`:
 
 ```bash
+python3 lousa.py servir aulas/<nome>  # pré-visualização ao vivo: salve o slides.md e a página recarrega
 python3 lousa.py build aulas/<nome>
 python3 lousa.py check aulas/<nome>   # exige Chrome; detecta texto que estoura o slide
 python3 lousa.py pdf aulas/<nome>     # exige Chrome; PDF em saida/<nome>.pdf, 1 slide por página,
@@ -137,6 +143,25 @@ O que eu falo neste slide.
   separador), e SVGs com texto recebem as fontes do tema.
 - Os widgets de cada estilo estão em `estilos/<estilo>/widgets.yaml`; veja
   `exemplos/exemplo-iot-aula-01` para um deck completo.
+
+## Fórmulas e latim (LaTeX)
+
+Escreva a matemática como no papel; o build a compõe com o [KaTeX](https://katex.org) (MIT), que
+vai **dentro do HTML**: funciona offline, no projetor e no PDF. Só entra nos decks que têm fórmula.
+
+| Você escreve | Resultado |
+|---|---|
+| `$E = mc^2$` | fórmula no meio do texto |
+| `$$x = \frac{-b \pm \sqrt{b^2-4ac}}{2a}$$` | fórmula em destaque, centralizada (também `\[ ... \]`) |
+| `:latim[Per aspera ad astra]` | frase em latim (ou citação) em itálico de LaTeX |
+| `$\textit{Quod erat demonstrandum}$` | o mesmo, escrito à mão dentro de uma fórmula |
+| `US$ 5`, `R$ 10` | continuam texto comum (o `$` colado a uma letra ou seguido de espaço não abre fórmula) |
+| `\$` | um cifrão literal |
+
+Código (crases e cercas) nunca é interpretado. Deck de exemplo:
+[`exemplos/exemplo-formulas`](exemplos/exemplo-formulas/slides.md). Se uma fórmula tiver erro de
+sintaxe, o KaTeX a mostra em vermelho no slide. Matrizes, somatórios, integrais, limites e a
+maioria dos pacotes comuns funcionam; a lista completa está em katex.org/docs/supported.html.
 
 ## Tema (cores, fonte, rodapé) por deck
 
@@ -208,7 +233,11 @@ lousa.py                 ponto de entrada (python3 lousa.py ...)
 lousa.example.yaml       configuração: provedor de IA, modelo, estilo
 .env.example             modelo do .env com as chaves de API
 motor/                   o código
-  cli.py                   comandos: instalar, gerar, build, check, pdf, estilo
+  cli.py                   comandos: doutor, instalar, novo, gerar, servir, build, check, pdf, padroes, estilo
+  doutor.py                `doutor`: confere o ambiente e diz o que falta
+  novo.py                  `novo`: 5 perguntas -> pedido do gerar (ou esqueleto do slides.md)
+  servir.py                `servir`: pré-visualização ao vivo em 127.0.0.1
+  formulas.py              fórmulas LaTeX ($..$, $$..$$, :latim[..]) compostas pelo KaTeX embutido
   gerar.py                 pipeline da IA: tema -> slides -> imagens
   build.py                 Markdown + estilo + tema -> HTML
   tema.py                  valida o tema e lê cores/fontes de um .pptx
@@ -226,9 +255,9 @@ motor/                   o código
   check.py                 verificação visual no Chrome (detecta overflow)
   revisar.py               a IA encurta os slides que estouram
   comum.py                 caminhos e erro compartilhados
-  dados/                   template.html, icon-providers.yaml e fontes/ (woff2 + licenças)
+  dados/                   template.html, icon-providers.yaml, fontes/ e katex/ (woff2 + licenças)
 estilos/                 layouts: editorial, aula e minimal
-exemplos/                decks de exemplo: demo e exemplo-iot-aula-01 (com gerar_diagramas.py)
+exemplos/                decks de exemplo: demo, exemplo-iot-aula-01 (com gerar_diagramas.py) e exemplo-formulas
 docs/                    fluxo de trabalho, padrões, didática, como pedir e contrato de estilos MCP
 tests/                   testes
 aulas/                   suas aulas (criada pelo `gerar`; não vai para o Git)
@@ -244,7 +273,8 @@ python3 -m unittest
 
 ## Licença
 
-Código sob licença MIT (arquivo `LICENSE`). O deck `exemplo-iot-aula-01` mantém as
+Código sob licença MIT (arquivo `LICENSE`). O KaTeX embutido (`motor/dados/katex/`, versão 0.19.5)
+é MIT, com a licença ao lado. O deck `exemplo-iot-aula-01` mantém as
 licenças de cada foto, creditadas no próprio slide (CC BY / CC BY-SA, Wikimedia
 Commons). O logo da UniFacimp Wyden e o tema roxo/laranja desse deck pertencem à
 instituição e ficam aqui apenas como exemplo; não representam endosso dela. O motor

@@ -7,6 +7,11 @@ os layouts de cada slide e as imagens. Quanto mais claro o pedido, melhor o resu
 python3 lousa.py gerar "<seu pedido>"
 ```
 
+**Sem saber o que escrever?** Rode `python3 lousa.py novo`: ele pergunta tema, público, duração,
+caso condutor e objetivo, monta o pedido (já exigindo pergunta de abertura, verificação, atividade
+e referências) e chama o `gerar`. Use `--mostrar-pedido` para ver o texto sem gastar a IA e
+`--sem-ia` para só criar o esqueleto do `slides.md`.
+
 ## O que a IA entende do pedido
 
 | Se você disser… | O sistema usa para… |
@@ -16,6 +21,7 @@ python3 lousa.py gerar "<seu pedido>"
 | **O objetivo** ("ao final, o aluno sabe…") | o roteiro e as atividades |
 | **O tom** (técnico, acolhedor, descontraído) | o jeito de escrever os textos |
 | **Quantos slides** | o tamanho. Sem número, a IA usa cerca de 20. |
+| **Matemática ou latim** ("com fórmulas", "citações em latim") | fórmulas em LaTeX (`$...$`, `$$...$$`) e `:latim[...]` |
 | **Os tópicos, em ordem** | o roteiro, nessa sequência |
 | **O tipo de slide** ("uma linha do tempo", "uma ficha por receita") | a escolha do layout (widget) |
 | **Cores, estilo, o que evitar** | o tema e o conteúdo |

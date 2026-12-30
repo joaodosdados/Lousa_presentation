@@ -12,7 +12,7 @@ from typing import Optional
 import markdown
 import yaml
 
-from . import fontes, ilustra
+from . import fontes, formulas, ilustra
 from .comum import DADOS, SAFE_NAME_RE, SAIDA, BuildError, dentro_de
 from .estilos import load_style, resolve_style
 from .icones import (ICON_TOKEN_RE, RemoteIconResolver, RemoteIconsExtension,
@@ -143,7 +143,9 @@ def parse_widget(block: str, default_widget: str) -> tuple[str, dict, str]:
 
 
 def render_slide(block: str, style: dict, deck_assets: Path, number: int,
-                 icon_resolver: RemoteIconResolver, tema: Optional[dict] = None) -> str:
+                 icon_resolver: RemoteIconResolver, tema: Optional[dict] = None,
+                 achadas: Optional[list] = None) -> str:
+    """`achadas`, se dada, recebe as fórmulas LaTeX do slide (o build usa para embutir o KaTeX)."""
     widget, options, content = parse_widget(block, style["default_widget"])
     if widget not in style["widgets"]:
         known = ", ".join(style["widgets"].keys())
@@ -152,6 +154,9 @@ def render_slide(block: str, style: dict, deck_assets: Path, number: int,
     notes_match = NOTES_RE.search(content)
     notes = notes_match.group(1).strip() if notes_match else ""
     content = NOTES_RE.sub("", content).strip()
+    content, formulas_do_slide = formulas.proteger(content)
+    if achadas is not None:
+        achadas.extend(formulas_do_slide)
     try:
         body = markdown.markdown(
             separar_citacoes(content),
@@ -162,7 +167,8 @@ def render_slide(block: str, style: dict, deck_assets: Path, number: int,
         )
     except BuildError as exc:
         raise BuildError(f"slide {number}: {exc}") from exc
-    
+    body = formulas.restaurar(body, formulas_do_slide)
+
     # Resolve ícones remanescentes em blocos HTML brutos, sem tocar em código
     def _replace_icon(m: re.Match) -> str:
         k, req = m.group(1).lower(), m.group(2).lower()
@@ -208,11 +214,14 @@ def build(deck_value: str, style_override: Optional[str] = None,
         raise BuildError("o deck não contém slides")
 
     assets_dir = deck_dir / "assets"
-    slides = [render_slide(block, style, assets_dir, index, icon_resolver, meta.get("tema"))
+    achadas: list = []
+    slides = [render_slide(block, style, assets_dir, index, icon_resolver, meta.get("tema"), achadas)
               for index, block in enumerate(blocks, 1)]
 
     css_text = style["css_path"].read_text(encoding="utf-8")
     css_text = inline_css_assets(css_text, style["css_path"], style["dir"])
+    css_math, script_math = formulas.css_e_script(bool(achadas))
+    css_text += "\n" + css_math
     try:
         css_text += "\n" + tema_css(meta.get("tema"))
     except TemaError as exc:
@@ -225,6 +234,7 @@ def build(deck_value: str, style_override: Optional[str] = None,
         "{{STYLE_NAME}}": escape(style["name"], quote=True),
         "{{STYLE_CSS}}": css_text,
         "{{SLIDES}}": "\n".join(slides),
+        "{{MATH_SCRIPT}}": script_math,
         "{{SLIDE_COUNT}}": str(len(slides)),
     }
     result = template

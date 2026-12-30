@@ -85,6 +85,10 @@ Formato:
   (sensor, gateway, nuvem, servidor, fabrica, celular, escudo, grafico, atualizar, balanca, banco,
   wifi, relogio, engrenagem, cadeado, alerta, camadas, container, pessoas, documento, sino, local).
 - Diagramas largos (`diag-*.svg`) vão em tela cheia (widget `visual`, quando o estilo o tiver), nunca em painel estreito.
+- Matemática em LaTeX: fórmulas no texto entre cifrões simples e em destaque entre cifrões duplos
+  (`$E = mc^2$`, `$$x = \\frac{{-b \\pm \\sqrt{{b^2-4ac}}}}{{2a}}$$`); frase em latim a compor em
+  itálico: `:latim[Per aspera ad astra]`. Nunca escreva fórmula em texto puro com `^` ou `_`.
+  Dinheiro (R$ 5, US$ 5) fica como texto, sem LaTeX.
 - Adapte tom, exemplos e vocabulário ao público e ao contexto do pedido.
 
 Imagens:

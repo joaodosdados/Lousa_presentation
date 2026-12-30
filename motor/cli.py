@@ -11,16 +11,23 @@ from pathlib import Path
 from .build import BuildError, build
 from .check import find_chrome, verificar
 from .comum import RAIZ
+from .doutor import executar as executar_doutor
 from .estilos import ESTILOS_INSTALADOS, import_mcp, install, listar
-from .gerar import gerar_deck
+from .gerar import AULAS, NOME_SEGURO, _professor, gerar_deck
+from .llm import carregar_config
+from .novo import RespostaInvalida, esqueleto, montar_pedido, nome_da_pasta, perguntar, validar
 from .padroes import auditar, resumo
 from .pdf import exportar
+from .servir import PORTA_PADRAO, servir
 
 DESCRICAO = """Lousa: gera slides de aula em HTML a partir de Markdown.
 
 Comandos:
+  doutor                   confere Python, Chrome, chave, lousa.yaml e rede
   instalar                 prepara .env e lousa.yaml
+  novo                     assistente: 5 perguntas viram o pedido (ou um esqueleto sem IA)
   gerar "Pedido da aula"   a IA define o tema, escreve o deck e gera o HTML
+  servir <deck>            pré-visualização ao vivo no navegador (recarrega ao salvar)
   build <deck>             Markdown -> HTML (sem IA)
   check <deck>             build + verificação visual no Chrome
   padroes <deck>           audita o deck contra os padrões P1-P11 (sem IA, sem rede)
@@ -42,6 +49,45 @@ def cmd_instalar(_: argparse.Namespace) -> int:
     print("\nPróximo passo: coloque sua chave no .env (ou use `provedor: ollama` em lousa.yaml) e rode:")
     print('  python3 lousa.py gerar "Aula de introdução a redes para a IBM, 20 slides"')
     return 0
+
+
+def cmd_novo(args: argparse.Namespace) -> int:
+    respostas = {k: getattr(args, k) for k in ("tema", "publico", "duracao", "caso", "objetivo")}
+    try:
+        if not all(respostas[k] for k in ("tema", "publico", "objetivo")):
+            print("Vamos montar a aula. Responda em uma linha cada (Ctrl+C para sair).\n")
+            respostas = perguntar(respostas)
+        resposta = validar(respostas)
+    except RespostaInvalida as exc:
+        print(f"erro: {exc}", file=sys.stderr)
+        return 1
+    except EOFError:
+        print("erro: faltam respostas; use as opções --tema, --publico e --objetivo", file=sys.stderr)
+        return 1
+    nome = args.nome or nome_da_pasta(resposta["tema"])
+    if not NOME_SEGURO.match(nome):
+        print("erro: --nome deve usar letras minúsculas, números, - ou _", file=sys.stderr)
+        return 1
+    pedido = montar_pedido(resposta)
+    if args.mostrar_pedido:
+        print(pedido)
+        return 0
+    if not args.sem_ia:
+        extra = (["--forcar"] if args.forcar else []) + (["--provedor", args.provedor] if args.provedor else [])
+        return gerar_deck(_parser().parse_args(["gerar", pedido, "--nome", nome, *extra]))
+    pasta = AULAS / nome
+    if (pasta / "slides.md").exists() and not args.forcar:
+        print(f"erro: {pasta}/slides.md já existe; use --forcar para substituir", file=sys.stderr)
+        return 1
+    pasta.mkdir(parents=True, exist_ok=True)
+    (pasta / "slides.md").write_text(esqueleto(resposta, _professor(carregar_config())), encoding="utf-8")
+    print(f"✓ Esqueleto criado em {pasta}/slides.md")
+    print(f"  Preencha os trechos entre [colchetes] vendo ao vivo:  python3 lousa.py servir {pasta}")
+    return 0
+
+
+def cmd_servir(args: argparse.Namespace) -> int:
+    return servir(args)
 
 
 def cmd_build(args: argparse.Namespace) -> int:
@@ -93,6 +139,28 @@ def _parser() -> argparse.ArgumentParser:
 
     sub.add_parser("instalar", help="cria .env e lousa.yaml a partir dos exemplos") \
         .set_defaults(func=cmd_instalar)
+    sub.add_parser("doutor", help="confere o ambiente e diz o que falta") \
+        .set_defaults(func=executar_doutor)
+
+    n = sub.add_parser("novo", help="assistente: 5 perguntas viram o pedido do gerar (ou um esqueleto)")
+    n.add_argument("--tema", help="tema da aula")
+    n.add_argument("--publico", help="curso, semestre e nível da turma")
+    n.add_argument("--duracao", help="minutos da aula (padrão 100)")
+    n.add_argument("--caso", help="caso condutor (vazio: a IA escolhe)")
+    n.add_argument("--objetivo", help="ao final, o aluno consegue...")
+    n.add_argument("--nome", help="nome da pasta em aulas/ (padrão: derivado do tema)")
+    n.add_argument("--sem-ia", action="store_true", help="só cria o esqueleto do slides.md, sem chamar a IA")
+    n.add_argument("--mostrar-pedido", action="store_true", help="só mostra o pedido que iria ao gerar")
+    n.add_argument("--provedor", help="anthropic | openai | google | ollama (padrão: o de lousa.yaml)")
+    n.add_argument("--forcar", action="store_true", help="substitui um deck existente")
+    n.set_defaults(func=cmd_novo)
+
+    s = sub.add_parser("servir", help="pré-visualização ao vivo: recarrega o navegador ao salvar o slides.md")
+    s.add_argument("deck", help="pasta do deck (contém slides.md)")
+    s.add_argument("--estilo", help="sobrescreve o estilo do deck")
+    s.add_argument("--porta", type=int, default=PORTA_PADRAO, help=f"porta local (padrão {PORTA_PADRAO})")
+    s.add_argument("--sem-abrir", action="store_true", help="não abrir o navegador sozinho")
+    s.set_defaults(func=cmd_servir)
 
     g = sub.add_parser("gerar", help="a IA define o tema, escreve o deck e gera o HTML")
     g.add_argument("pedido", help="o que você quer, em linguagem natural: tema, público, "
