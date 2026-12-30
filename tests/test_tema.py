@@ -201,6 +201,32 @@ class GerarTests(unittest.TestCase):
             self.assertIn(esperado, prompts[1])
             self.assertNotIn("Número aproximado de slides: 20", prompts[1])
 
+    def test_nome_do_professor_vai_ao_prompt_e_ao_frontmatter(self):
+        from motor import cli, gerar
+        for config_extra, nome in (({"professor": "  Prof.  Teste "}, "Prof. Teste"), ({}, None)):
+            prompts = []
+
+            def falso(prompt, *a, **k):
+                prompts.append(prompt)
+                return "tema:\n  brand: '#006400'\n" if len(prompts) == 1 else "<!-- widget: cover -->\n\n# Oi"
+
+            with tempfile.TemporaryDirectory() as temp, \
+                    patch.object(gerar, "AULAS", Path(temp)), \
+                    patch.object(gerar, "completar", falso), \
+                    patch.object(gerar, "carregar_env"), \
+                    patch.object(gerar, "carregar_config",
+                                 lambda: {"estilo": "aula", "imagens_web": False, **config_extra}), \
+                    patch.object(gerar, "build", lambda d: Path(d) / "x.html"), \
+                    patch.object(sys, "argv", ["lousa.py", "gerar", "Aula", "--nome", "x", "--sem-revisao"]):
+                self.assertEqual(cli.main(), 0)
+                texto = (Path(temp) / "x" / "slides.md").read_text(encoding="utf-8")
+            if nome:
+                self.assertIn(f"autor da aula (coloque este nome na capa, no slide 1): {nome}", prompts[1])
+                self.assertIn(f"autor: {nome}", texto)
+            else:
+                self.assertNotIn("Professor autor da aula", prompts[1])
+                self.assertNotIn("autor:", texto)
+
 
 if __name__ == "__main__":
     unittest.main()

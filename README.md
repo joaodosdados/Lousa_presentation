@@ -42,7 +42,8 @@ python3 lousa.py build exemplos/demo
 
 1. Edite o `.env` e preencha **só** a chave do provedor que for usar
    (para Ollama não precisa de chave).
-2. Em `lousa.yaml`, escolha `provedor` e `modelo`.
+2. Em `lousa.yaml`, escolha `provedor` e `modelo` e escreva o seu nome em `professor:`
+   (a IA o coloca na capa e ele vai para o campo `autor` do `slides.md`; vazio = sem nome).
 3. Descreva a aula em linguagem natural. **O visual vem do pedido**: cite a
    organização, o público e o tom, e a IA define cores, fonte e rodapé.
    Veja **[como pedir (modelo e exemplos)](docs/como-pedir.md)**.
@@ -82,7 +83,8 @@ python3 lousa.py padroes aulas/<nome> # sem IA e sem rede; audita os padrões P1
 
 **Produzindo uma aula completa** (caso condutor, fontes `[S#]`, exemplos resolvidos, verificações,
 diagramas, conferência visual do PDF e armadilhas de layout): veja
-**[docs/fluxo-de-trabalho.md](docs/fluxo-de-trabalho.md)**. O deck de referência, com os diagramas
+**[docs/fluxo-de-trabalho.md](docs/fluxo-de-trabalho.md)**, que começa com o **diagrama do fluxo**
+(da instalação ao PDF). O deck de referência, com os diagramas
 gerados por script, está em [`exemplos/exemplo-iot-aula-01`](exemplos/exemplo-iot-aula-01/slides.md).
 
 Para marcar um slide cujo cenário é inventado, use a opção `origem="ficticio"` no comentário do

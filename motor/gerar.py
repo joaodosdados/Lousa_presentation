@@ -233,6 +233,11 @@ def _conformar(corpo: str, system: str, config: dict, widget_padrao: str,
     return corpo
 
 
+def _professor(config: dict) -> str:
+    """Nome do professor em lousa.yaml (`professor:`): vai ao prompt (capa) e ao `autor` do slides.md."""
+    return " ".join(str(config.get("professor") or "").split())[:80]
+
+
 def gerar_deck(args: argparse.Namespace) -> int:
     carregar_env()
     config = carregar_config()
@@ -249,6 +254,7 @@ def gerar_deck(args: argparse.Namespace) -> int:
     web = bool(config.get("imagens_web", True)) and not args.sem_imagens_web
     ia = imagens_ia.ativo(config, args.imagens_ia)
     provedor = args.provedor or config.get("provedor", "anthropic")
+    professor = _professor(config)
 
     try:
         if ia:
@@ -281,9 +287,11 @@ def gerar_deck(args: argparse.Namespace) -> int:
                                           imagens_ia.instrucao(config) if ia else None))
         print("2/2 Escrevendo os slides… (pode levar alguns minutos)")
         corpo = _sem_frontmatter(_limpar_resposta(completar(
-            f"{args.pedido}\n\n" + (f"Número aproximado de slides: {args.slides}\n" if args.slides else
-                                    "Se o pedido não disser quantos slides, escolha pela duração: cerca de 1 "
-                                    "slide a cada 2,5 minutos (aula de 105 min ≈ 40 slides). Sem duração, use cerca de 20.\n"),
+            f"{args.pedido}\n\n"
+            + (f"Professor autor da aula (coloque este nome na capa, no slide 1): {professor}\n" if professor else "")
+            + (f"Número aproximado de slides: {args.slides}\n" if args.slides else
+               "Se o pedido não disser quantos slides, escolha pela duração: cerca de 1 "
+               "slide a cada 2,5 minutos (aula de 105 min ≈ 40 slides). Sem duração, use cerca de 20.\n"),
             system, config, provedor=args.provedor)))
         if corpo:
             corpo = _conformar(corpo, system, config, estilo["default_widget"], args.provedor)
@@ -308,6 +316,8 @@ def gerar_deck(args: argparse.Namespace) -> int:
 
     titulo = args.titulo or (re.search(r"^#{1,2}\s+(.+)$", corpo, re.MULTILINE) or [None, args.pedido[:80]])[1]
     meta = {"titulo": titulo, "lang": "pt-BR", "style": estilo["id"]}
+    if professor:
+        meta["autor"] = professor
     if tema:
         meta["tema"] = tema
     if ia and direcao:

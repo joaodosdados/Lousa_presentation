@@ -4,6 +4,33 @@ Este guia reúne o que foi aprendido ao produzir a Aula 1 de
 [`exemplos/exemplo-iot-aula-01`](../exemplos/exemplo-iot-aula-01/slides.md), o deck de
 referência do projeto. Siga a ordem; cada etapa tem um comando que prova que ela terminou.
 
+## Visão geral do fluxo
+
+```mermaid
+flowchart TD
+    A["instalar<br/>cria .env e lousa.yaml"] --> B["Configurar<br/>chave no .env · provedor, modelo e professor no lousa.yaml"]
+    B --> C{Como produzir<br/>a aula?}
+
+    C -->|Com IA| G1["gerar 'pedido'<br/>agente de arte define o tema"]
+    G1 --> G2["agente autor escreve<br/>aulas/nome/slides.md"]
+    G2 --> G3["resolve imagens<br/>Commons · marcas · ilustra · diagramas"]
+    G3 --> G4["padroes P1–P11<br/>com rodadas de correção"]
+    G4 --> D
+
+    C -->|À mão| M1["copiar exemplo e editar<br/>aulas/unidade/aula/slides.md"]
+    M1 --> D
+
+    D["padroes<br/>audita sem IA e sem rede"] --> E["build<br/>gera o HTML em saida/"]
+    E --> F["check<br/>Chrome: acusa slide que estoura"]
+    F --> H["pdf<br/>saida/nome.pdf"]
+    H --> I["Conferir o PDF olhando<br/>gs + folhas de contato"]
+    I -->|ajustes| D
+    I -->|ok| J["Publicar / dar a aula"]
+```
+
+Cada caixa tem um comando que prova que a etapa terminou (seção 3). Se a conferência visual
+achar algo, volte a `padroes`: o ciclo é editar → `padroes` → `build` → `check` → `pdf`.
+
 ## 1. Estrutura de uma boa aula
 
 | Elemento | Como aparece no deck de referência |
@@ -33,6 +60,9 @@ slide com a opção `origem="ficticio"`. O tema `aula` desenha uma etiqueta lara
 Regra prática: número com fonte pública vai com `[S#]`; número do caso vai com `origem`.
 
 ## 3. Comandos, na ordem
+
+Antes, em `lousa.yaml`, escreva o seu nome em `professor:`: ele vai para a capa e para o campo
+`autor` do `slides.md` gerado por IA. (Em decks escritos à mão, ponha o nome no slide de capa.)
 
 ```bash
 python3 lousa.py padroes aulas/<nome>   # audita P1–P11; sem IA e sem rede

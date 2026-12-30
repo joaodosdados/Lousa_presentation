@@ -1,10 +1,15 @@
 # Configuração da Lousa. O comando `python3 lousa.py instalar` copia este
 # arquivo para `lousa.yaml` (que é seu e não vai para o GitHub).
-# As CHAVES ficam no `.env`, nunca aqui.
+# As CHAVES ficam no `.env`, nunca aqui: `chave_env` guarda só o NOME da variável
+# (ex.: ANTHROPIC_API_KEY); o valor secreto vai no `.env`.
 
 # Qual IA usar no comando `python3 lousa.py gerar`:
 #   anthropic | openai | google | ollama
 provedor: anthropic
+
+# Seu nome, para constar como autor da aula: o `gerar` pede à IA que o coloque na capa e
+# grava no campo `autor` do slides.md. Deixe vazio para não incluir.
+professor: ""
 
 # Estilo visual dos slides (pasta em estilos/):
 #   aula              neutro; cores, fonte e rodapé vêm do `tema:` de cada deck
